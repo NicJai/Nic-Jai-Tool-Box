@@ -614,6 +614,15 @@
             document.documentElement.classList.add('day-mode');
         }
 
+        function syncAppViewportHeight() {
+            const h = (window.visualViewport && window.visualViewport.height)
+                ? Math.floor(window.visualViewport.height)
+                : window.innerHeight;
+            if (h > 0) {
+                document.documentElement.style.setProperty('--app-vh', h + 'px');
+            }
+        }
+
         function setPortraitPreviewMode(open) {
             const isOpen = Boolean(open);
             document.body.classList.toggle('portrait-preview-open', isOpen);
@@ -4429,6 +4438,12 @@
             buildPupilSizeButtons();
             syncO2FlowDropdown('Room Air (RA)', '');
             initThemeMode();
+            syncAppViewportHeight();
+            window.addEventListener('resize', syncAppViewportHeight);
+            window.addEventListener('orientationchange', () => setTimeout(syncAppViewportHeight, 120));
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncAppViewportHeight);
+            }
             hydrateFromStorage();
             applyStateToInputs();
             setActivePartTab(ui.activePartTab, false);
