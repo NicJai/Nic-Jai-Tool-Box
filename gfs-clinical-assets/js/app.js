@@ -2986,146 +2986,143 @@
             }
         }
 
-        async function exportImagePNG() {
+        async function captureCleanReportCanvas() {
             flushReportRender();
-            const element = el('captureArea');
-            const btn = el('btnPng');
-            const origHtml = btn.innerHTML;
-
-            let imgWin = null;
+            const src = el('captureArea');
+            const stage = document.createElement('div');
+            stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:820px;background:#ffffff;padding:0;margin:0;z-index:-1;pointer-events:none;overflow:visible;';
+            const clone = src.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.style.cssText = 'width:820px !important;min-width:820px !important;max-width:820px !important;padding:22px 24px !important;margin:0 !important;background:#ffffff !important;color:#0f172a !important;box-sizing:border-box !important;';
+            clone.querySelectorAll('.action-col').forEach((node) => { node.remove(); });
+            stage.appendChild(clone);
+            document.body.appendChild(stage);
             try {
-                imgWin = window.open('', '_blank');
-                if (imgWin && imgWin.document) {
-                    imgWin.document.open();
-                    imgWin.document.write(
-                        '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
-                        '<title>Rendering GFS Clinical Record...</title>' +
-                        '<style>body{margin:0;background:#0f172a;color:#e2e8f0;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px;}</style>' +
-                        '</head><body><div><h3>⏳ Generating Clinical Record Image...</h3><p style="color:#94a3b8;font-size:14px;">Please wait a moment.</p></div></body></html>'
-                    );
-                    imgWin.document.close();
-                }
-            } catch (e) {
-                imgWin = null;
-            }
-
-            btn.innerHTML = '<span>⏳ Loading...</span>';
-            try {
-                await ensureExportLibs();
-                btn.innerHTML = '<span>⏳ Rendering...</span>';
-                setExportCaptureMode(true);
-
-                const scale = computeAdaptiveScale(element);
-                const canvas = await window.html2canvas(element, {
+                await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const scale = computeAdaptiveScale(clone);
+                return await window.html2canvas(clone, {
                     scale: scale,
                     backgroundColor: '#ffffff',
                     width: 820,
-                    windowWidth: 860
+                    height: clone.scrollHeight,
+                    windowWidth: 820,
+                    windowHeight: clone.scrollHeight,
+                    scrollX: 0,
+                    scrollY: 0,
+                    x: 0,
+                    y: 0,
+                    useCORS: true,
+                    logging: false
                 });
+            } finally {
+                stage.remove();
+            }
+        }
 
+        async function exportImagePNG() {
+            const btn = el('btnPng');
+            const origHtml = btn.innerHTML;
+            btn.innerHTML = '<span>⏳ Rendering...</span>';
+            try {
+                await ensureExportLibs();
+                const canvas = await captureCleanReportCanvas();
+                if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                    throw new Error('Empty canvas');
+                }
                 const dataUrl = canvas.toDataURL('image/png');
                 const filename = 'GFS_Clinical_Record_' + state.missionType + '.png';
+
+                const previewImg = el('pngPreviewImg');
+                const dlBtn = el('pngModalDownloadBtn');
+                if (previewImg) previewImg.src = dataUrl;
+                if (dlBtn) {
+                    dlBtn.href = dataUrl;
+                    dlBtn.setAttribute('download', filename);
+                }
 
                 canvas.toBlob((blob) => {
                     if (!blob) return;
                     if (lastPngBlobUrl) URL.revokeObjectURL(lastPngBlobUrl);
                     lastPngBlobUrl = URL.createObjectURL(blob);
-                    el('pngDirectLink').href = lastPngBlobUrl;
-                    el('pngFallbackBox').classList.remove('hidden');
+                    if (el('pngDirectLink')) el('pngDirectLink').href = lastPngBlobUrl;
+                    if (el('pngFallbackBox')) el('pngFallbackBox').classList.remove('hidden');
                 }, 'image/png');
 
-                if (imgWin && !imgWin.closed) {
-                    imgWin.document.open();
-                    imgWin.document.write(
-                        '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-                        '<title>' + filename + '</title>' +
-                        '<style>' +
-                        'body{margin:0;background:#0f172a;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px;}' +
-                        '.bar{width:100%;max-width:960px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px 14px;margin-bottom:14px;}' +
-                        '.hint{font-size:13px;color:#cbd5e1;font-weight:600;}' +
-                        '.dl{background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px;}' +
-                        '.wrap{width:100%;max-width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.5);}' +
-                        'img{display:block;width:100%;height:auto;}' +
-                        '</style></head><body>' +
-                        '<div class="bar"><span class="hint">📱 Press &amp; hold image to Save to Photos or Share</span>' +
-                        '<a class="dl" href="' + dataUrl + '" download="' + filename + '">⬇️ Download PNG</a></div>' +
-                        '<div class="wrap"><img src="' + dataUrl + '" alt="GFS Clinical Record"/></div></body></html>'
-                    );
-                    imgWin.document.close();
-                    showToast('Image opened in new page');
-                } else {
-                    const a = document.createElement('a');
-                    a.download = filename;
-                    a.href = dataUrl;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    showToast('Popup blocked — download started & link below');
+                if (el('pngPreviewModal')) {
+                    el('pngPreviewModal').classList.remove('hidden');
                 }
+                showToast('PNG ready — long-press image to Save to Photos');
             } catch (err) {
-                if (imgWin && !imgWin.closed) imgWin.close();
-                showToast('Offline: PNG capture unavailable — use Export PDF for native offline print.', true);
+                showToast('Unable to generate PNG — try Export PDF', true);
             } finally {
-                setExportCaptureMode(false);
                 btn.innerHTML = origHtml;
             }
         }
 
         async function exportReportPDF() {
-            flushReportRender();
-            const element = el('captureArea');
             const btn = el('btnPdf');
             const origHtml = btn.innerHTML;
-            btn.innerHTML = '<span>⏳ Loading...</span>';
+            btn.innerHTML = '<span>⏳ Generating...</span>';
 
             try {
                 await ensureExportLibs();
-                btn.innerHTML = '<span>⏳ Generating...</span>';
-                setExportCaptureMode(true);
-
-                const scale = computeAdaptiveScale(element);
-                const canvas = await window.html2canvas(element, {
-                    scale: scale,
-                    backgroundColor: '#ffffff',
-                    width: 820,
-                    windowWidth: 860
-                });
+                const canvas = await captureCleanReportCanvas();
+                if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                    throw new Error('Empty canvas');
+                }
 
                 const jsPDF = window.jspdf.jsPDF;
                 const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-                const imgData = canvas.toDataURL('image/jpeg', 0.96);
                 const pageW = pdf.internal.pageSize.getWidth();
                 const pageH = pdf.internal.pageSize.getHeight();
-                const margin = 8;
+                const margin = 10;
                 const maxW = pageW - margin * 2;
                 const maxH = pageH - margin * 2;
 
-                let renderW = maxW;
-                let renderH = (canvas.height * renderW) / canvas.width;
-                if (renderH > maxH) {
-                    renderH = maxH;
-                    renderW = (canvas.width * renderH) / canvas.height;
+                const totalRenderH = (canvas.height * maxW) / canvas.width;
+
+                if (totalRenderH <= maxH) {
+                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
+                    pdf.addImage(imgData, 'JPEG', margin, margin, maxW, totalRenderH);
+                } else {
+                    // Clean multi-page A4 slicing so tall records never distort or squish
+                    const pxPerMm = canvas.width / maxW;
+                    const slicePxH = Math.floor(maxH * pxPerMm);
+                    let yOffsetPx = 0;
+                    let pageIdx = 0;
+                    while (yOffsetPx < canvas.height) {
+                        const thisH = Math.min(slicePxH, canvas.height - yOffsetPx);
+                        const pageCanvas = document.createElement('canvas');
+                        pageCanvas.width = canvas.width;
+                        pageCanvas.height = thisH;
+                        const ctx = pageCanvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+                        ctx.drawImage(canvas, 0, yOffsetPx, canvas.width, thisH, 0, 0, canvas.width, thisH);
+                        const sliceData = pageCanvas.toDataURL('image/jpeg', 0.96);
+                        const sliceMmH = thisH / pxPerMm;
+                        if (pageIdx > 0) pdf.addPage();
+                        pdf.addImage(sliceData, 'JPEG', margin, margin, maxW, sliceMmH);
+                        yOffsetPx += thisH;
+                        pageIdx++;
+                    }
                 }
-                const xOffset = (pageW - renderW) / 2;
-                pdf.addImage(imgData, 'JPEG', xOffset, margin, renderW, renderH);
 
                 const filename = 'GFS_Clinical_Record_' + state.missionType + '.pdf';
-                pdf.save(filename);
-
                 const pdfBlob = pdf.output('blob');
                 if (lastPdfBlobUrl) URL.revokeObjectURL(lastPdfBlobUrl);
                 lastPdfBlobUrl = URL.createObjectURL(pdfBlob);
 
-                el('pdfDirectLink').href = lastPdfBlobUrl;
-                el('pdfFallbackBox').classList.remove('hidden');
-                showToast('Portrait A4 PDF generated');
+                if (el('pdfDirectLink')) el('pdfDirectLink').href = lastPdfBlobUrl;
+                if (el('pdfFallbackBox')) el('pdfFallbackBox').classList.remove('hidden');
+
+                pdf.save(filename);
+                showToast('Portrait A4 PDF ready');
             } catch (err) {
-                setExportCaptureMode(false);
-                showToast('Offline mode: triggered native browser PDF print');
+                showToast('Triggered native browser PDF print');
                 setTimeout(() => window.print(), 250);
             } finally {
-                setExportCaptureMode(false);
                 btn.innerHTML = origHtml;
             }
         }
@@ -3354,6 +3351,21 @@
                     updateHandoverPartyUI();
                     flushReportRender();
                     flushSave(true);
+                    break;
+                case 'done-ambulance-no': {
+                    const ambInp = el('ambulanceNumberInput');
+                    if (ambInp) ambInp.blur();
+                    syncMetadataInputsToState();
+                    flushReportRender();
+                    flushSave(true);
+                    showToast(state.handoverAmbulanceNo ? ('Ambulance A' + state.handoverAmbulanceNo + ' saved') : 'Ambulance saved');
+                    break;
+                }
+                case 'close-png-modal':
+                    if (el('pngPreviewModal')) el('pngPreviewModal').classList.add('hidden');
+                    break;
+                case 'png-backdrop':
+                    if (e.target === btn && el('pngPreviewModal')) el('pngPreviewModal').classList.add('hidden');
                     break;
                 case 'set-ae-hospital':
                     state.handoverHospital = (state.handoverHospital === val) ? '' : val;

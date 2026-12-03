@@ -15,10 +15,6 @@
     <link rel="stylesheet" href="./gfs-clinical-assets/css/arrest-mode.css">
 </head>
 <body>
-    <div class="quick-vitals-dock">
-        <a href="#part3Section" data-action="jump-vitals-tab" class="quick-vitals-btn">⚡ Vital Signs Input</a>
-    </div>
-
     <div id="undoClearBanner" class="undo-clear-banner hidden" role="status">
         <span>Record cleared</span>
         <div class="undo-actions">
@@ -996,7 +992,8 @@
                                 <label for="ambulanceNumberInput" class="field-label" style="margin-top: 6px; color: #67e8f9;">Ambulance No. (Numbers only)</label>
                                 <div class="amb-prefix-wrap">
                                     <span class="amb-prefix-badge">A</span>
-                                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="ambulanceNumberInput" data-meta-input="true" placeholder="e.g. 312" maxlength="6" class="digits-only amb-num-input">
+                                    <input type="text" inputmode="numeric" enterkeyhint="done" pattern="[0-9]*" id="ambulanceNumberInput" data-meta-input="true" placeholder="e.g. 312" maxlength="6" class="digits-only amb-num-input">
+                                    <button type="button" data-action="done-ambulance-no" class="amb-done-btn">✓ Done</button>
                                 </div>
                             </div>
                             <div id="aeHospitalGroup" class="hidden">
@@ -1157,11 +1154,10 @@
 
 
                 <div class="bottom-export-dock">
-                    <div class="action-bar-grid action-bar-grid-4">
-                        <button type="button" id="btnPng" data-action="export-png" class="action-btn btn-png"><span>🖼️ PNG</span></button>
-                        <button type="button" id="btnPdf" data-action="export-pdf" class="action-btn btn-pdf"><span>📄 PDF</span></button>
-                        <button type="button" id="btnJson" data-action="open-json-modal" class="action-btn btn-json"><span>📦 JSON</span></button>
-                        <button type="button" data-action="open-clear-modal" class="action-btn btn-clear"><span>🗑️ Clear</span></button>
+                    <div class="action-bar-grid">
+                        <button type="button" id="btnPng" data-action="export-png" class="action-btn btn-png"><span>🖼️ Save PNG</span></button>
+                        <button type="button" id="btnPdf" data-action="export-pdf" class="action-btn btn-pdf"><span>📄 Export PDF</span></button>
+                        <button type="button" data-action="open-clear-modal" class="action-btn btn-clear"><span>🗑️ Clear All</span></button>
                     </div>
                 </div>
 
@@ -1227,6 +1223,25 @@
                 <button type="button" data-action="import-json-trigger" class="modal-btn-cancel">📥 Import JSON</button>
                 <button type="button" data-action="copy-json" class="modal-btn-cancel">📋 Copy</button>
                 <button type="button" data-action="download-json" class="primary-add-btn" style="width: auto; padding: 8px 16px; font-size: 0.8rem;">⬇️ Download .json</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pngPreviewModal" class="modal-backdrop hidden" data-action="png-backdrop" role="dialog" aria-modal="true" aria-labelledby="pngModalTitle">
+        <div class="atmist-modal-card" style="max-width: 720px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 10px;">
+                <h3 id="pngModalTitle" style="margin: 0; font-size: 1rem; color: #34d399;">🖼️ Clinical Record PNG</h3>
+                <button type="button" data-action="close-png-modal" class="modal-btn-cancel" style="padding: 6px 12px;">✕</button>
+            </div>
+            <p style="margin: 0 0 10px 0; font-size: 0.78rem; color: var(--text-secondary);">
+                📱 Long-press the image below to <strong>Save to Photos</strong>, or tap <strong>Download / Share PNG</strong>.
+            </p>
+            <div style="background: #ffffff; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; margin-bottom: 12px; max-height: 62vh; overflow-y: auto;">
+                <img id="pngPreviewImg" src="" alt="GFS Clinical Record PNG" style="display: block; width: 100%; height: auto;">
+            </div>
+            <div class="modal-actions">
+                <button type="button" data-action="close-png-modal" class="modal-btn-cancel">Close</button>
+                <a id="pngModalDownloadBtn" href="#" download="GFS_Clinical_Record.png" class="primary-add-btn" style="width: auto; padding: 10px 16px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">⬇️ Download PNG</a>
             </div>
         </div>
     </div>
