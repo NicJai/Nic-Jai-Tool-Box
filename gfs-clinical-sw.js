@@ -1,5 +1,5 @@
 /* GFS Clinical Record Offline-First Service Worker */
-const CACHE_NAME = 'gfs-clinical-record-v22';
+const CACHE_NAME = 'gfs-clinical-record-v23';
 const PRECACHE_URLS = [
   './gfs-clinical-record.html',
   './gfs-clinical-manifest.json',

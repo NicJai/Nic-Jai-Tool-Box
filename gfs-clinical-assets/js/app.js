@@ -238,7 +238,7 @@
 
         const ui = {
             activePartTab: 'part1',
-            activeSpecialTab: 'bls',
+            activeSpecialTab: '',
             dripVolume: 500,
             dripFactor: 20,
             selectedAvpu: '',
@@ -495,12 +495,7 @@
             const wg = document.querySelector('.workspace-grid');
             if (wg) {
                 wg.scrollTop = 0;
-            }
-            if (scrollToSection && !showAll && PART_TAB_MAP[valid]) {
-                const targetSec = el(PART_TAB_MAP[valid].secId);
-                if (targetSec) {
-                    targetSec.scrollIntoView({ behavior: 'auto', block: 'start' });
-                }
+                requestAnimationFrame(() => { wg.scrollTop = 0; });
             }
         }
 
@@ -538,16 +533,15 @@
                 const dpsStr = dps >= 1 ? dps.toFixed(1) : dps.toFixed(2);
                 const secPerDrop = dps > 0 && dps < 1 ? (' <span class="ref-sub">(1 drop / ' + (1 / dps).toFixed(1) + 's)</span>') : '';
                 return '<tr>' +
-                    '<td><strong>' + escapeHtml(item.label) + '</strong><br><span class="ref-sub">' + escapeHtml(item.sub) + '</span></td>' +
-                    '<td>' + escapeHtml(mlHrStr) + ' mL/hr</td>' +
-                    '<td class="ref-highlight">' + escapeHtml(dpmStr) + ' <span class="ref-sub">drops/min</span></td>' +
-                    '<td class="ref-highlight">' + escapeHtml(dpsStr) + ' <span class="ref-sub">drops/sec</span>' + secPerDrop + '</td>' +
+                    '<td><span class="ref-regime-big">' + escapeHtml(item.label) + '</span><br><span class="ref-sub">' + escapeHtml(item.sub) + '</span></td>' +
+                    '<td><span class="ref-dps-big">' + escapeHtml(dpsStr) + ' /s</span>' + secPerDrop + '</td>' +
+                    '<td class="ref-meta-right">' + escapeHtml(dpmStr) + ' dpm<br>' + escapeHtml(mlHrStr) + ' mL/hr</td>' +
                 '</tr>';
             }).join('');
         }
 
         function updateSpecialTabUI() {
-            const t = ui.activeSpecialTab || 'bls';
+            const t = ui.activeSpecialTab || '';
             const bBls = el('btnSpecialBls');
             const bDrip = el('btnSpecialDrip');
             const bPaed = el('btnSpecialPaed');
@@ -1246,7 +1240,34 @@
             });
         }
 
+        function getCurrentGcsTotal() {
+            const custom = el('gcsCustomInput') ? el('gcsCustomInput').value.trim() : '';
+            if (custom !== '') {
+                const num = Number(custom);
+                if (!isNaN(num) && num > 0) return num;
+            }
+            if (ui.gcsEye !== null && ui.gcsVerbal !== null && ui.gcsMotor !== null) {
+                return ui.gcsEye + ui.gcsVerbal + ui.gcsMotor;
+            }
+            return null;
+        }
+
         function updateAirwayUI() {
+            const gcsTotal = getCurrentGcsTotal();
+            const isLowConscious = (ui.selectedAvpu === 'P' || ui.selectedAvpu === 'U' || (gcsTotal !== null && gcsTotal <= 8));
+            const isHighConscious = (!isLowConscious && (ui.selectedAvpu === 'A' || ui.selectedAvpu === 'V' || (gcsTotal !== null && gcsTotal > 8)));
+
+            if (isHighConscious) {
+                ui.airwayPatent = 'Yes';
+                ui.airwayAdjunct = '';
+            }
+
+            const airwayBox = el('airwayBox');
+            if (airwayBox) {
+                const showAirway = isLowConscious || ui.airwayPatent === 'No';
+                airwayBox.classList.toggle('hidden', !showAirway);
+            }
+
             el('btnAirwayYes').className = ui.airwayPatent === 'Yes' ? 'choice-btn active' : 'choice-btn';
             el('btnAirwayNo').className = ui.airwayPatent === 'No' ? 'choice-btn active-priority' : 'choice-btn';
             el('airwayAdjunctGroup').classList.toggle('hidden', ui.airwayPatent !== 'No');
@@ -1312,6 +1333,7 @@
                 pill.innerText = 'Not Set';
                 pill.className = 'status-pill';
             }
+            updateAirwayUI();
         }
 
         function formatPupilSummary() {
@@ -3346,7 +3368,7 @@
                     setPortraitPreviewMode(!document.body.classList.contains('portrait-preview-open'));
                     break;
                 case 'select-special-tab':
-                    ui.activeSpecialTab = val || 'bls';
+                    ui.activeSpecialTab = (ui.activeSpecialTab === val) ? '' : (val || '');
                     updateSpecialTabUI();
                     break;
                 case 'set-drip-vol':
@@ -3485,6 +3507,7 @@
                 case 'set-avpu':
                     ui.selectedAvpu = (ui.selectedAvpu === val) ? '' : val;
                     updateAvpuUI();
+                    updateAirwayUI();
                     break;
                 case 'set-airway':
                     ui.airwayPatent = (ui.airwayPatent === val) ? '' : val;
@@ -4342,6 +4365,7 @@
                     updateLiveMapUI();
                 } else if (t.id === 'gcsCustomInput') {
                     updateGcsUI();
+                    updateAirwayUI();
                 } else if (t.id === 'drugRouteInput') {
                     const cur = t.value.trim();
                     document.querySelectorAll('#drugRouteButtons .preset-btn').forEach((b) => {

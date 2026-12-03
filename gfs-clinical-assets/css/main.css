@@ -4423,9 +4423,12 @@
            ========================================================================== */
         html, body {
             position: fixed !important;
-            inset: 0 !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
             width: 100% !important;
-            height: 100dvh !important;
+            height: auto !important;
             max-width: 100vw !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -4482,7 +4485,7 @@
             margin-right: auto;
         }
 
-        /* Permanently locked bottom tab bar (never rubber-bands or scrolls away) */
+        /* Permanently locked bottom tab bar (never rubber-bands or clipped) */
         .part-side-nav {
             position: static !important;
             flex: 0 0 auto !important;
@@ -4491,7 +4494,7 @@
             display: grid !important;
             grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
             gap: 6px !important;
-            padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) 8px !important;
+            padding: 6px 8px calc(8px + env(safe-area-inset-bottom)) 8px !important;
             background: #ffffff !important;
             border-top: 2px solid #cbd5e1 !important;
             box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.1) !important;
@@ -4520,8 +4523,8 @@
 
         /* High-Contrast Color-Coded Bottom Tabs */
         html.day-mode .part-side-nav .side-tab-btn {
-            min-height: 56px !important;
-            border-radius: 11px !important;
+            min-height: 50px !important;
+            border-radius: 10px !important;
             border-width: 2px !important;
             border-style: solid !important;
             font-weight: 800;
@@ -4797,4 +4800,50 @@
             font-size: 0.84rem;
             font-weight: 800;
             color: #0f172a;
+        }
+
+        /* Quick-tap options placed cleanly below free-entry inputs */
+        .quick-below-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .quick-below-row .preset-btn {
+            min-height: 38px !important;
+            padding: 6px 12px !important;
+            font-size: 0.76rem !important;
+        }
+
+        /* Special 3-column collapsible selector */
+        .special-subtab-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .special-subtab-grid .special-subtab-btn {
+            min-height: 48px;
+            font-size: 0.84rem;
+            text-align: center;
+        }
+
+        /* Drip Rate focus on Regime & Drops / sec */
+        .ref-regime-big {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .ref-dps-big {
+            font-family: var(--font-mono);
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #0369a1;
+        }
+        .ref-meta-right {
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 700;
+            white-space: nowrap;
         }

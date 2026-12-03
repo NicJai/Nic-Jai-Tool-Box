@@ -110,23 +110,21 @@
                                 <input type="text" readonly="" inputmode="none" id="patientAge" data-meta-input="true" placeholder="—" maxlength="3" data-action="open-wheel" data-val="patientAge" class="digits-only vital-num-input wheel-input">
                             </div>
                             <div class="grid-case-complaint-span">
-                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                                    <label for="allergyStatus" class="field-label" style="margin-bottom: 0;">Allergy Status</label>
-                                    <div style="display: inline-flex; gap: 5px;">
-                                        <button type="button" data-action="set-allergy-preset" data-val="NKDA" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">NKDA</button>
-                                        <button type="button" data-action="set-allergy-preset" data-val="Unknown" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">Unknown</button>
-                                    </div>
-                                </div>
+                                <label for="allergyStatus" class="field-label">Allergy Status</label>
                                 <input type="text" id="allergyStatus" data-meta-input="true" placeholder="e.g. NKDA / Penicillin / Seafood" class="text-input">
+                                <div class="quick-below-row">
+                                    <button type="button" data-action="set-allergy-preset" data-val="NKDA" class="preset-btn">NKDA</button>
+                                    <button type="button" data-action="set-allergy-preset" data-val="Unknown" class="preset-btn">Unknown</button>
+                                </div>
                             </div>
                         </div>
 
                         <div style="margin-bottom: 10px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                                <label for="chiefComplaint" class="field-label" style="margin-bottom: 0;">Chief Complaint / MOI</label>
-                                <button type="button" id="btnToggleMoiQuick" data-action="toggle-moi-quick" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">⚡ Quick MOI</button>
-                            </div>
+                            <label for="chiefComplaint" class="field-label">Chief Complaint / MOI</label>
                             <input type="text" id="chiefComplaint" data-meta-input="true" placeholder="e.g. Fall from height / Chest pain" class="text-input">
+                            <div class="quick-below-row">
+                                <button type="button" id="btnToggleMoiQuick" data-action="toggle-moi-quick" class="preset-btn">⚡ Quick MOI</button>
+                            </div>
 
                             <div id="moiQuickContainer" class="quick-builder-box hidden">
                                 <div id="moiSystemGrid" class="sys-cat-grid"></div>
@@ -141,11 +139,11 @@
                         </div>
 
                         <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                                <label for="caseSummary" class="field-label" style="margin-bottom: 0;">Brief Clinical Summary</label>
-                                <button type="button" id="btnToggleSample" data-action="toggle-sample-builder" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">📋 PMH Quick Taps</button>
-                            </div>
+                            <label for="caseSummary" class="field-label">Brief Clinical Summary</label>
                             <input type="text" id="caseSummary" data-meta-input="true" placeholder="Brief history, scene findings, or SAMPLE notes..." class="text-input">
+                            <div class="quick-below-row">
+                                <button type="button" id="btnToggleSample" data-action="toggle-sample-builder" class="preset-btn">📋 PMH Quick Taps</button>
+                            </div>
 
                             <div id="sampleBuilderDrawer" class="quick-builder-box hidden">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -293,8 +291,8 @@
                         </div>
                     </div>
 
-                    <!-- A — AIRWAY -->
-                    <div class="abc-box-a">
+                    <!-- A — AIRWAY (auto-patent for A/V or GCS > 8; shown for P/U or GCS <= 8) -->
+                    <div id="airwayBox" class="abc-box-a hidden">
                         <div class="abc-tag-pill abc-tag-a">🔴 A — Airway</div>
                         <label class="field-label">Airway Patency</label>
                         <div class="grid-2">
@@ -976,22 +974,23 @@
 
                 <!-- SPECIAL: BLS ARREST, DRIP RATE & PAEDIATRIC VITALS -->
                 <section id="specialSection" class="panel-card jump-target">
-                    <div class="panel-header-inline" style="margin-bottom: 8px; padding-bottom: 6px;">
+                    <div class="panel-header-inline" style="margin-bottom: 10px; padding-bottom: 6px;">
                         <h2 class="panel-title">Special</h2>
-                        <div class="special-subtab-bar" role="tablist" aria-label="Special tools">
-                            <button type="button" id="btnSpecialBls" data-action="select-special-tab" data-val="bls" class="special-subtab-btn active-bls" aria-selected="true">🚨 BLS Arrest</button>
-                            <button type="button" id="btnSpecialDrip" data-action="select-special-tab" data-val="drip" class="special-subtab-btn" aria-selected="false">💧 Drip Rate</button>
-                            <button type="button" id="btnSpecialPaed" data-action="select-special-tab" data-val="paed" class="special-subtab-btn" aria-selected="false">👶 Paed. Vitals</button>
-                        </div>
+                    </div>
+
+                    <div class="special-subtab-grid" role="tablist" aria-label="Special tools">
+                        <button type="button" id="btnSpecialBls" data-action="select-special-tab" data-val="bls" class="special-subtab-btn" aria-selected="false">🚨 BLS Arrest</button>
+                        <button type="button" id="btnSpecialDrip" data-action="select-special-tab" data-val="drip" class="special-subtab-btn" aria-selected="false">💧 Drip Rate</button>
+                        <button type="button" id="btnSpecialPaed" data-action="select-special-tab" data-val="paed" class="special-subtab-btn" aria-selected="false">👶 Paed. Vitals</button>
                     </div>
 
                     <!-- Option 1: BLS Arrest Mode -->
-                    <div id="specialPanelBls">
+                    <div id="specialPanelBls" class="hidden" style="margin-top: 10px;">
                         <div class="arrest-mode-root" id="arrest-mode-root" aria-label="Arrest Mode cardiac arrest logger"></div>
                     </div>
 
                     <!-- Option 2: IV Drip Rate Reference -->
-                    <div id="specialPanelDrip" class="hidden">
+                    <div id="specialPanelDrip" class="hidden" style="margin-top: 10px;">
                         <div class="ref-controls-card">
                             <div class="ref-ctrl-group">
                                 <span class="ref-ctrl-lbl">Volume to Infuse (mL)</span>
@@ -1016,20 +1015,19 @@
                             <table class="ref-table" id="dripRateTable">
                                 <thead>
                                     <tr>
-                                        <th>Regime / Duration</th>
-                                        <th>Rate (mL/hr)</th>
-                                        <th>Drops / min</th>
+                                        <th>Regime</th>
                                         <th>Drops / sec</th>
+                                        <th style="text-align: right;">dpm · mL/hr</th>
                                     </tr>
                                 </thead>
                                 <tbody id="dripRateTableBody"></tbody>
                             </table>
                         </div>
-                        <p class="ref-footnote">Formula: drops/min = (Volume × Drip Factor) ÷ (Hours × 60) · drops/sec = drops/min ÷ 60.</p>
+                        <p class="ref-footnote">Preset: 500 mL · Drip Factor 20 gtt/mL (tap above to adjust).</p>
                     </div>
 
                     <!-- Option 3: Paediatric Vital Signs Reference -->
-                    <div id="specialPanelPaed" class="hidden">
+                    <div id="specialPanelPaed" class="hidden" style="margin-top: 10px;">
                         <div class="ref-table-wrap">
                             <table class="ref-table">
                                 <thead>
