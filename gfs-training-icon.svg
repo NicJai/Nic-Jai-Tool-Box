@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="crossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#0284c7" stroke-width="10" stroke-opacity="0.45"/>
+  <!-- Medical Cross -->
+  <rect x="210" y="96" width="92" height="240" rx="22" fill="url(#crossGrad)"/>
+  <rect x="136" y="170" width="240" height="92" rx="22" fill="url(#crossGrad)"/>
+  <!-- Clinical Monitor Pulse Line -->
+  <path d="M 74 388 L 160 388 L 194 334 L 236 432 L 278 310 L 316 404 L 348 388 L 438 388"
+        fill="none" stroke="#38bdf8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

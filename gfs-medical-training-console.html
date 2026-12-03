@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GFS Trainer" />
+  <meta name="theme-color" content="#f8fafc" />
+  <link rel="manifest" href="./gfs-training-manifest.json" />
+  <link rel="apple-touch-icon" href="./gfs-training-icon.svg" />
   <title>Medical Training Console — Scenario 4: Blunt Trauma</title>
   <!--
     Medical Training Console (Offline-First Single File — iPad Optimized)
@@ -422,6 +428,90 @@
     .c-amber { color: var(--amber-bright); }
     .c-red { color: var(--red-bright); }
 
+    .vitals-extra-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .vitals-extra-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .vitals-extra-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .vitals-extra-val.c-emerald { color: var(--emerald-bright); }
+    .vitals-extra-val.c-amber { color: var(--amber-bright); }
+    .vitals-extra-val.c-red { color: var(--red-bright); }
+
+    .det-cue-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      color: var(--amber-bright);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      flex-wrap: wrap;
+    }
+
+    .det-cue-msg {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .det-cue-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .det-cue-btn {
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .det-cue-dismiss {
+      min-height: 24px;
+      min-width: 24px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid var(--amber-border);
+      color: var(--amber-bright);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
     .flow-scroll {
       flex: 1;
       overflow-y: auto;
@@ -562,6 +652,12 @@
       color: var(--cyan-bright);
     }
 
+    .fib-badge.ready {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
     .fib-badge.crit {
       background: var(--red);
       border-color: var(--red-bright);
@@ -603,6 +699,19 @@
       font-weight: 800;
       color: var(--text-primary);
       margin-top: 2px;
+    }
+
+    .ds-preview-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      color: var(--amber-bright);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     .ds-readout {
@@ -792,6 +901,75 @@
       background: var(--emerald-bg);
       border: 1px solid var(--emerald-border);
       color: var(--emerald-bright);
+    }
+
+    .log-badge.error {
+      background: var(--red);
+      border: 1px solid var(--red-bright);
+      color: #ffffff;
+    }
+
+    .log-row.error-row {
+      background: #fff5f5;
+      border-color: var(--red-border);
+    }
+
+    .log-detail-sub {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red-bright);
+      padding-left: 4px;
+    }
+
+    /* Critical Errors / Contraindication Flags Card */
+    .critical-errors-card {
+      border-color: var(--red-border);
+      background: #fffafa;
+      gap: 8px;
+      padding: 12px 14px;
+    }
+
+    .critical-errors-card .panel-title {
+      color: var(--red-bright);
+    }
+
+    .error-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .error-chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1.5px solid var(--red-border);
+      color: var(--red-bright);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .error-chip:hover {
+      background: var(--red-bg);
+    }
+
+    .error-chip.logged {
+      background: var(--red);
+      border-color: var(--red-bright);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(185, 28, 28, 0.25);
+    }
+
+    .outcomes-banner.crit-alert {
+      background: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+      color: var(--red-bright);
     }
 
     .log-text {
@@ -1024,6 +1202,43 @@
       font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rubric-evidence-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .ev-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .ev-chip.done {
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .ev-chip.missed {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .ev-chip.err {
+      background: var(--red);
+      border: 1px solid var(--red-bright);
+      color: #ffffff;
     }
 
     .scale-btns {
@@ -1298,6 +1513,27 @@
         font-weight: 800;
         margin-bottom: 6px;
       }
+
+      .pdf-error-summary {
+        border: 1.5px solid #dc2626;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-size: 9pt;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+
+      .pdf-err-row td {
+        background: #fff5f5 !important;
+        color: #991b1b !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+      }
     }
   </style>
 </head>
@@ -1340,17 +1576,22 @@
 
         <div id="vitalsGrid" class="vitals-grid"></div>
         <div id="vitalsGridBottom" class="vitals-grid-bottom"></div>
+        <div id="vitalsExtraBar"></div>
+        <div id="deteriorationCueBar"></div>
       </div>
 
       <div id="leftFlowScroll" class="flow-scroll"></div>
     </aside>
 
-    <!-- RIGHT HAND SIDE: SELECTED ITEM DETAILS -> COMPLETE BUTTON -> END TIME LOG & RUBRIC -->
+    <!-- RIGHT HAND SIDE: SELECTED ITEM DETAILS -> CRITICAL ERRORS -> COMPLETE BUTTON -> END TIME LOG & RUBRIC -->
     <main id="rightPane" class="right-pane" aria-label="Assessment Details, Time Log and Grading Rubric">
       <!-- 1. Selected Item Detailed Information (Extra-Large Bullet Readout First -> Time-Critical Below) -->
       <section id="detailSpotlight" class="detail-spotlight" aria-live="polite"></section>
 
-      <!-- 2. Complete Training Action Bar -->
+      <!-- 2. Scenario-Defined Contraindications & Critical Error Flags -->
+      <section id="criticalErrorsCard" class="panel-card critical-errors-card" style="display: none;" aria-label="Contraindications and Critical Errors"></section>
+
+      <!-- 3. Complete Training Action Bar -->
       <div class="complete-bar">
         <button type="button" id="btnCompleteTraining" class="btn-complete-run">
           ✓ Complete Training
@@ -1395,8 +1636,10 @@
         <textarea id="jsonTextarea" class="json-editor" spellcheck="false"></textarea>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="btnUploadJsonFile" class="btn active-cyan">Upload .json File</button>
+          <button type="button" id="btnDownloadJson" class="btn">Download .json</button>
           <button type="button" id="btnCopyJson" class="btn">Copy JSON</button>
           <button type="button" id="btnApplyJson" class="btn start">Load JSON Scenario</button>
+          <button type="button" id="btnDeleteCustomScenario" class="btn danger" style="display: none; margin-left: auto;">Delete Custom Scenario</button>
         </div>
       </div>
     </div>
@@ -1409,6 +1652,7 @@
        1. SCENARIO 4 – BLUNT TRAUMA (STRICTLY BASED ON GFS FORM OM165)
        ========================================================================= */
     const STORAGE_KEY_CUSTOM_SCENARIOS = "gfs_mtc_custom_scenarios_v1";
+    const STORAGE_KEY_ACTIVE_SESSION = "gfs_mtc_active_session_v1";
 
     const SCENARIOS = [
       {
@@ -1501,17 +1745,59 @@
             requiredIntIds: ["needle_decomp"]
           }
         ],
-        computeVitals: function (doneInt, deteriorated) {
-          const hasO2 = !!doneInt.o2_nrb;
-          const hasDecomp = !!doneInt.needle_decomp;
-          const hasBinder = !!doneInt.pelvic_binder;
-
-          if (deteriorated) {
-            if (hasDecomp) {
-              return {
+        vitals: {
+          initial: {
+            stageText: "Initial · Compensated Shock",
+            stageClass: "",
+            bp: "92/60 mmHg",
+            bpClass: "c-amber",
+            hr: "118/min (weak radial)",
+            hrClass: "c-amber",
+            rr: "28/min (rapid/shallow)",
+            rrClass: "c-amber",
+            spo2: "91% (Room Air)",
+            spo2Class: "c-amber",
+            gcs: "GCS 15 [4/5/6] · Alert/dizzy",
+            gcsClass: "c-emerald",
+            hstix: "4.7 mmol/L",
+            hstixClass: "c-emerald",
+            skin: "Pale, cool, diaphoretic",
+            skinClass: "c-amber",
+            extra: "EtCO2 34 mmHg (square)",
+            extraClass: ""
+          },
+          deteriorated: {
+            stageText: "Deteriorated · Evolving Tension Pneumo",
+            stageClass: "crit",
+            bp: "84/56 mmHg",
+            bpClass: "c-red",
+            hr: "132/min (weak radial)",
+            hrClass: "c-red",
+            rr: "32/min (shallow/labored)",
+            rrClass: "c-red",
+            spo2: "85% (despite O2)",
+            spo2Class: "c-red",
+            gcs: "GCS 9 [2/2/5] · Pain only",
+            gcsClass: "c-red",
+            hstix: "4.7 mmol/L",
+            hstixClass: "c-emerald",
+            skin: "Pale, cool, diaphoretic",
+            skinClass: "c-red",
+            extra: "Airway gurgling · L breath sounds absent",
+            extraClass: "c-red"
+          },
+          afterInterventions: {
+            o2_nrb: {
+              initial: {
+                spo2: "96% (15L NRB)",
+                spo2Class: "c-emerald"
+              }
+            },
+            needle_decomp: {
+              deteriorated: {
                 stageText: "Decompressed · Stabilizing",
                 stageClass: "treated",
-                bp: hasBinder ? "88/54 mmHg" : "84/56 mmHg",
+                bp: "84/56 mmHg",
                 bpClass: "c-amber",
                 hr: "124/min (weak radial)",
                 hrClass: "c-amber",
@@ -1521,54 +1807,48 @@
                 spo2Class: "c-emerald",
                 gcs: "GCS 12 [4/3/5] · Improving",
                 gcsClass: "c-amber",
-                hstix: "4.7 mmol/L",
-                hstixClass: "c-emerald",
                 skin: "Pale, cool, diaphoretic",
                 skinClass: "c-amber",
-                extra: "EtCO2 34 mmHg (square)"
-              };
+                extra: "EtCO2 34 mmHg (square)",
+                extraClass: "c-emerald"
+              }
+            },
+            pelvic_binder: {
+              initial: {
+                bp: "96/64 mmHg"
+              },
+              deteriorated: {
+                requires: ["needle_decomp"],
+                bp: "88/54 mmHg"
+              }
             }
-            return {
-              stageText: "Deteriorated · Evolving Tension Pneumo",
-              stageClass: "crit",
-              bp: "84/56 mmHg",
-              bpClass: "c-red",
-              hr: "132/min (weak radial)",
-              hrClass: "c-red",
-              rr: "32/min (shallow/labored)",
-              rrClass: "c-red",
-              spo2: "85% (despite O2)",
-              spo2Class: "c-red",
-              gcs: "GCS 9 [2/2/5] · Pain only",
-              gcsClass: "c-red",
-              hstix: "4.7 mmol/L",
-              hstixClass: "c-emerald",
-              skin: "Pale, cool, diaphoretic",
-              skinClass: "c-red",
-              extra: "Airway gurgling · L breath sounds absent"
-            };
           }
-
-          return {
-            stageText: "Initial · Compensated Shock",
-            stageClass: "",
-            bp: hasBinder ? "96/64 mmHg" : "92/60 mmHg",
-            bpClass: "c-amber",
-            hr: "118/min (weak radial)",
-            hrClass: "c-amber",
-            rr: "28/min (rapid/shallow)",
-            rrClass: "c-amber",
-            spo2: hasO2 ? "96% (15L NRB)" : "91% (Room Air)",
-            spo2Class: hasO2 ? "c-emerald" : "c-amber",
-            gcs: "GCS 15 [4/5/6] · Alert/dizzy",
-            gcsClass: "c-emerald",
-            hstix: "4.7 mmol/L",
-            hstixClass: "c-emerald",
-            skin: "Pale, cool, diaphoretic",
-            skinClass: "c-amber",
-            extra: "EtCO2 34 mmHg (square)"
-          };
         },
+        deteriorationCue: {
+          atSeconds: 240,
+          message: "04:00 Cue: Consider triggering Deteriorated stage (GCS 9 / Tension Pneumo)",
+          skipIfInterventionsDone: ["needle_decomp"]
+        },
+        criticalErrors: [
+          {
+            id: "err_traction_splint",
+            label: "Traction Splint Applied (Contraindicated)",
+            detail: "Contraindicated with suspected pelvic fracture / multisystem trauma.",
+            rubricId: "e_treat"
+          },
+          {
+            id: "err_pelvis_rocked",
+            label: "Rocked / Sprung Unstable Pelvis",
+            detail: "Avoid repeated pelvic rocking — worsens internal hemorrhage.",
+            rubricId: "e_survey"
+          },
+          {
+            id: "err_no_smr_logroll",
+            label: "Log-Roll Without SMR Maintained",
+            detail: "Failed to maintain manual in-line SMR during movement.",
+            rubricId: "a_open"
+          }
+        ],
         sequenceGroups: [
           {
             groupTitle: "X · Catastrophic Hemorrhage",
@@ -1816,7 +2096,8 @@
                   intId: "airway_suction",
                   label: "Airway Suctioned & Adjunct Placed",
                   actionText: "Suction gurgling airway and maintain patency with airway maneuvers/adjunct.",
-                  rubricId: "a_adjunct"
+                  rubricId: "a_adjunct",
+                  triggersDeterioration: true
                 }
               },
               {
@@ -1835,7 +2116,8 @@
                   intId: "needle_decomp",
                   label: "Left Needle Decompression & BVM Ventilation",
                   actionText: "Perform left needle decompression and assist ventilations with BVM.",
-                  rubricId: "b_bvm"
+                  rubricId: "b_bvm",
+                  triggersDeterioration: true
                 }
               },
               {
@@ -1875,7 +2157,9 @@
             hstix: "2.1 mmol/L (LOW)",
             hstixClass: "c-red",
             skin: "Pale, cool, diaphoretic",
-            skinClass: "c-amber"
+            skinClass: "c-amber",
+            extra: "Airway intact · Swallow reflex OK",
+            extraClass: ""
           },
           deteriorated: {
             stageText: "Deteriorated · Neuroglycopenia (H'stix 1.8)",
@@ -1893,7 +2177,9 @@
             hstix: "1.8 mmol/L (CRIT)",
             hstixClass: "c-red",
             skin: "Cold, clammy, diaphoretic",
-            skinClass: "c-red"
+            skinClass: "c-red",
+            extra: "Drowsy — Oral gel CONTRAINDICATED",
+            extraClass: "c-red"
           },
           afterInterventions: {
             glutose_15: {
@@ -1912,10 +2198,31 @@
               hstix: "4.6 mmol/L",
               hstixClass: "c-emerald",
               skin: "Warming, dry",
-              skinClass: "c-emerald"
+              skinClass: "c-emerald",
+              extra: "Swallow clear · Follow with complex carbs",
+              extraClass: "c-emerald"
             }
           }
         },
+        deteriorationCue: {
+          atSeconds: 240,
+          message: "04:00 Cue: Untreated hypoglycemia — consider Deteriorated stage (GCS 10, H'stix 1.8)",
+          skipIfInterventionsDone: ["glutose_15"]
+        },
+        criticalErrors: [
+          {
+            id: "err_oral_gel_unresponsive",
+            label: "Forced Oral Glucose When Unsafe",
+            detail: "Oral Glutose 15 is contraindicated if swallow/airway reflexes are impaired.",
+            rubricId: "a_patency"
+          },
+          {
+            id: "err_missed_hstix",
+            label: "Delayed / Omitted H'stix Check",
+            detail: "Altered mental status requires immediate capillary blood glucose check.",
+            rubricId: "d_pupils"
+          }
+        ],
         expectedOutcomes: [
           {
             id: "eo5_scene",
@@ -2251,53 +2558,8 @@
             requiredIntIds: ["rosc_airway_o2"]
           }
         ],
-        computeVitals: function (doneInt, deteriorated) {
-          const hasO2 = !!doneInt.o2_nrb;
-          const hasDefib = !!doneInt.cpr_aed;
-          const hasRoscO2 = !!doneInt.rosc_airway_o2;
-
-          if (deteriorated) {
-            if (hasDefib) {
-              return {
-                stageText: "ROSC · Post-AED Defibrillation",
-                stageClass: "treated",
-                bp: "112/74 mmHg",
-                bpClass: "c-emerald",
-                hr: "96/min (regular radial)",
-                hrClass: "c-emerald",
-                rr: "18/min (spontaneous)",
-                rrClass: "c-emerald",
-                spo2: hasRoscO2 || hasO2 ? "96% (15L NRB)" : "93% (Room Air)",
-                spo2Class: "c-emerald",
-                gcs: "GCS 13 [3/4/6] · Rousing",
-                gcsClass: "c-amber",
-                hstix: "5.4 mmol/L",
-                hstixClass: "c-emerald",
-                skin: "Pale, warming · EtCO2 36 mmHg",
-                skinClass: "c-emerald"
-              };
-            }
-            return {
-              stageText: "Deteriorated · Cardiac Arrest (VF)",
-              stageClass: "crit",
-              bp: "0/0 (Unrecordable)",
-              bpClass: "c-red",
-              hr: "0/min (Pulseless · VF)",
-              hrClass: "c-red",
-              rr: "0/min (Apneic)",
-              rrClass: "c-red",
-              spo2: "No capture",
-              spo2Class: "c-red",
-              gcs: "GCS 3 [1/1/1] · Unresponsive",
-              gcsClass: "c-red",
-              hstix: "5.4 mmol/L",
-              hstixClass: "c-emerald",
-              skin: "Cyanotic, cold, sweating",
-              skinClass: "c-red"
-            };
-          }
-
-          return {
+        vitals: {
+          initial: {
             stageText: "Initial · Suspected AMI",
             stageClass: "",
             bp: "100/80 mmHg",
@@ -2306,16 +2568,103 @@
             hrClass: "c-red",
             rr: "30/min (rapid/shallow)",
             rrClass: "c-red",
-            spo2: hasO2 ? "96% (15L NRB)" : "90% (Room Air)",
-            spo2Class: hasO2 ? "c-emerald" : "c-amber",
+            spo2: "90% (Room Air)",
+            spo2Class: "c-amber",
             gcs: "GCS 15 [4/5/6] · Alert/anxious",
             gcsClass: "c-emerald",
             hstix: "5.4 mmol/L (Normal)",
             hstixClass: "c-emerald",
             skin: "Pale, cool, sweating",
-            skinClass: "c-amber"
-          };
+            skinClass: "c-amber",
+            extra: "9/10 crushing chest pain · High VF risk",
+            extraClass: "c-amber"
+          },
+          deteriorated: {
+            stageText: "Deteriorated · Cardiac Arrest (VF)",
+            stageClass: "crit",
+            bp: "0/0 (Unrecordable)",
+            bpClass: "c-red",
+            hr: "0/min (Pulseless · VF)",
+            hrClass: "c-red",
+            rr: "0/min (Apneic)",
+            rrClass: "c-red",
+            spo2: "No capture",
+            spo2Class: "c-red",
+            gcs: "GCS 3 [1/1/1] · Unresponsive",
+            gcsClass: "c-red",
+            hstix: "5.4 mmol/L",
+            hstixClass: "c-emerald",
+            skin: "Cyanotic, cold, sweating",
+            skinClass: "c-red",
+            extra: "Cardiac Arrest — Immediate CPR & AED",
+            extraClass: "c-red"
+          },
+          afterInterventions: {
+            cpr_aed: {
+              deteriorated: {
+                stageText: "ROSC · Post-AED Defibrillation",
+                stageClass: "treated",
+                bp: "112/74 mmHg",
+                bpClass: "c-emerald",
+                hr: "96/min (regular radial)",
+                hrClass: "c-emerald",
+                rr: "18/min (spontaneous)",
+                rrClass: "c-emerald",
+                spo2: "93% (Room Air)",
+                spo2Class: "c-emerald",
+                gcs: "GCS 13 [3/4/6] · Rousing",
+                gcsClass: "c-amber",
+                skin: "Pale, warming",
+                skinClass: "c-emerald",
+                extra: "EtCO2 36 mmHg · Keep AED pads on",
+                extraClass: "c-emerald"
+              }
+            },
+            o2_nrb: {
+              initial: {
+                spo2: "96% (15L NRB)",
+                spo2Class: "c-emerald"
+              },
+              deteriorated: {
+                requires: ["cpr_aed"],
+                spo2: "96% (15L NRB)",
+                spo2Class: "c-emerald"
+              }
+            },
+            rosc_airway_o2: {
+              deteriorated: {
+                requires: ["cpr_aed"],
+                spo2: "96% (15L NRB)",
+                spo2Class: "c-emerald"
+              }
+            }
+          }
         },
+        deteriorationCue: {
+          atSeconds: 180,
+          message: "03:00 Cue: Consider triggering Sudden VF Cardiac Arrest (Deteriorated stage)",
+          skipIfInterventionsDone: ["cpr_aed"]
+        },
+        criticalErrors: [
+          {
+            id: "err_patient_exertion",
+            label: "Allowed Patient Exertion / Walking",
+            detail: "Keep suspected AMI patient at rest in semi-sitting position.",
+            rubricId: "c_shock"
+          },
+          {
+            id: "err_aed_pads_removed",
+            label: "Removed AED Pads Post-ROSC",
+            detail: "Keep AED pads attached after ROSC in case of recurrent VF.",
+            rubricId: "c_vitals"
+          },
+          {
+            id: "err_delayed_cpr",
+            label: "Delayed CPR / Pulse Check > 10s",
+            detail: "Confirm arrest in < 10s and begin high-quality compressions immediately.",
+            rubricId: "c_pulse"
+          }
+        ],
         sequenceGroups: [
           {
             groupTitle: "X · Catastrophic Hemorrhage",
@@ -2501,6 +2850,7 @@
                 btnLabel: "Reassess: Cardiac Arrest",
                 phaseLabel: "Reassessment — Sudden Cardiac Arrest (VF)",
                 title: "Sudden Collapse, Arrest Recognition, CPR & AED",
+                triggersDeterioration: true,
                 bullets: [
                   "CRITICAL EVENT: Patient suddenly slumps over, eyes roll back",
                   "Unresponsive (GCS 3), apneic (RR 0), carotid pulse ABSENT",
@@ -2512,7 +2862,8 @@
                   intId: "cpr_aed",
                   label: "High-Quality CPR Started & AED Shock Delivered",
                   actionText: "Initiate immediate high-quality CPR (30:2) and deliver AED defibrillation shock.",
-                  rubricId: "c_shock"
+                  rubricId: "c_shock",
+                  triggersDeterioration: true
                 }
               },
               {
@@ -2616,6 +2967,16 @@
     /* =========================================================================
        3. APPLICATION STATE & HELPERS
        ========================================================================= */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function loadSavedCustomScenarios() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_SCENARIOS);
@@ -2644,8 +3005,10 @@
       timerInterval: null,
       resetPending: false,
       deteriorated: false,
+      cueDismissed: false,
       assessedItems: {},
       doneInterventions: {},
+      loggedErrors: {},
       timeLog: [],
       outcomeOverrides: {},
       trainingCompleted: false,
@@ -2678,6 +3041,10 @@
       return getAllScenarios().find(s => s.id === state.activeScenarioId) || SCENARIOS[0];
     }
 
+    function isCustomScenario(scId) {
+      return state.customScenarios.some(s => s.id === scId);
+    }
+
     function resolveScenarioVitals(sc, doneInt, deteriorated) {
       if (typeof sc.computeVitals === "function") {
         return sc.computeVitals(doneInt, deteriorated);
@@ -2700,7 +3067,8 @@
         hstixClass: "",
         skin: "—",
         skinClass: "",
-        extra: ""
+        extra: "",
+        extraClass: ""
       };
 
       if (!sc.vitals || typeof sc.vitals !== "object") {
@@ -2712,10 +3080,28 @@
         : { ...fallback, ...(sc.vitals.initial || {}) };
 
       if (sc.vitals.afterInterventions && typeof sc.vitals.afterInterventions === "object") {
-        Object.keys(sc.vitals.afterInterventions).forEach(intId => {
-          if (doneInt[intId] !== undefined) {
-            Object.assign(base, sc.vitals.afterInterventions[intId]);
+        Object.entries(sc.vitals.afterInterventions).forEach(([intId, rule]) => {
+          if (doneInt[intId] === undefined || !rule || typeof rule !== "object") return;
+
+          let patch = null;
+          if (rule.initial !== undefined || rule.deteriorated !== undefined) {
+            patch = deteriorated ? rule.deteriorated : rule.initial;
+          } else {
+            if (rule.when === "initial" && deteriorated) return;
+            if (rule.when === "deteriorated" && !deteriorated) return;
+            patch = rule;
           }
+
+          if (!patch || typeof patch !== "object") return;
+          if (Array.isArray(patch.requires) && patch.requires.some(reqId => doneInt[reqId] === undefined)) {
+            return;
+          }
+
+          Object.entries(patch).forEach(([k, v]) => {
+            if (k !== "when" && k !== "requires" && k !== "initial" && k !== "deteriorated") {
+              base[k] = v;
+            }
+          });
         });
       }
 
@@ -2732,6 +3118,87 @@
 
     function findItem(sc, itemId) {
       return getFlatItems(sc).find(it => it.id === itemId) || getFlatItems(sc)[0];
+    }
+
+    function hasActiveProgress() {
+      return (
+        state.timeLog.length > 0 ||
+        state.timerSeconds > 0 ||
+        Object.keys(state.rubricGrades).length > 0 ||
+        Object.keys(state.loggedErrors).length > 0 ||
+        Boolean((state.candidateName || "").trim()) ||
+        Boolean((state.remarks || "").trim()) ||
+        Boolean(state.overallRating)
+      );
+    }
+
+    function saveActiveSession() {
+      try {
+        if (!hasActiveProgress()) {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE_SESSION);
+          return;
+        }
+        const payload = {
+          activeScenarioId: state.activeScenarioId,
+          selectedItemId: state.selectedItemId,
+          currentSessionEntryId: state.currentSessionEntryId,
+          timerSeconds: state.timerSeconds,
+          deteriorated: state.deteriorated,
+          cueDismissed: state.cueDismissed,
+          assessedItems: state.assessedItems,
+          doneInterventions: state.doneInterventions,
+          loggedErrors: state.loggedErrors,
+          timeLog: state.timeLog,
+          outcomeOverrides: state.outcomeOverrides,
+          trainingCompleted: state.trainingCompleted,
+          candidateName: state.candidateName,
+          evalDate: state.evalDate,
+          rubricGrades: state.rubricGrades,
+          overallRating: state.overallRating,
+          remarks: state.remarks
+        };
+        localStorage.setItem(STORAGE_KEY_ACTIVE_SESSION, JSON.stringify(payload));
+      } catch (e) {
+        /* ignore storage quota errors */
+      }
+    }
+
+    function tryRestoreActiveSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ACTIVE_SESSION);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return false;
+        const matchedScenario = getAllScenarios().find(s => s.id === saved.activeScenarioId);
+        if (!matchedScenario) return false;
+
+        const firstItem = getFlatItems(matchedScenario)[0];
+        state.activeScenarioId = matchedScenario.id;
+        state.selectedItemId = saved.selectedItemId || (firstItem ? firstItem.id : null);
+        state.currentSessionEntryId = saved.currentSessionEntryId || null;
+        state.timerSeconds = Number.isFinite(saved.timerSeconds) ? Math.max(0, saved.timerSeconds) : 0;
+        state.timerRunning = false;
+        state.deteriorated = !!saved.deteriorated;
+        state.cueDismissed = !!saved.cueDismissed;
+        state.assessedItems = saved.assessedItems && typeof saved.assessedItems === "object" ? saved.assessedItems : {};
+        state.doneInterventions = saved.doneInterventions && typeof saved.doneInterventions === "object" ? saved.doneInterventions : {};
+        state.loggedErrors = saved.loggedErrors && typeof saved.loggedErrors === "object" ? saved.loggedErrors : {};
+        state.timeLog = Array.isArray(saved.timeLog) ? saved.timeLog : [];
+        state.outcomeOverrides = saved.outcomeOverrides && typeof saved.outcomeOverrides === "object" ? saved.outcomeOverrides : {};
+        state.trainingCompleted = !!saved.trainingCompleted;
+        state.candidateName = typeof saved.candidateName === "string" ? saved.candidateName : "";
+        state.evalDate = typeof saved.evalDate === "string" ? saved.evalDate : new Date().toISOString().slice(0, 10);
+        state.rubricGrades = saved.rubricGrades && typeof saved.rubricGrades === "object" ? saved.rubricGrades : {};
+        state.overallRating = typeof saved.overallRating === "string" ? saved.overallRating : "";
+        state.remarks = typeof saved.remarks === "string" ? saved.remarks : "";
+
+        updateTimerUI();
+        renderAll();
+        showToast("Recovered in-progress session (timer paused)");
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function showToast(msg) {
@@ -2760,6 +3227,34 @@
     /* =========================================================================
        4. TIMER & ITEM STAY-DURATION LOGGING
        ========================================================================= */
+    function isDeteriorationCueActive(sc) {
+      const cue = sc.deteriorationCue;
+      if (!cue || state.deteriorated || state.cueDismissed || state.trainingCompleted) return false;
+      if (state.timerSeconds < cue.atSeconds) return false;
+      const skipList = Array.isArray(cue.skipIfInterventionsDone) ? cue.skipIfInterventionsDone : [];
+      if (skipList.some(id => state.doneInterventions[id] !== undefined)) return false;
+      return true;
+    }
+
+    function renderDeteriorationCue() {
+      const bar = document.getElementById("deteriorationCueBar");
+      if (!bar) return;
+      const sc = getActiveScenario();
+      if (!isDeteriorationCueActive(sc)) {
+        bar.innerHTML = "";
+        return;
+      }
+      bar.innerHTML = `
+        <div class="det-cue-bar">
+          <span class="det-cue-msg">${escapeHtml(sc.deteriorationCue.message)}</span>
+          <span class="det-cue-actions">
+            <button type="button" class="det-cue-btn" data-cue-action="trigger">Trigger Deteriorated</button>
+            <button type="button" class="det-cue-dismiss" data-cue-action="dismiss" aria-label="Dismiss cue">✕</button>
+          </span>
+        </div>
+      `;
+    }
+
     function updateTimerUI() {
       const disp = document.getElementById("timerDisplay");
       const btn = document.getElementById("btnTimerToggle");
@@ -2779,9 +3274,17 @@
       if (state.timerRunning) return;
       state.timerRunning = true;
       updateTimerUI();
+      saveActiveSession();
       state.timerInterval = setInterval(() => {
         state.timerSeconds += 1;
         updateTimerUI();
+        const sc = getActiveScenario();
+        if (sc.deteriorationCue && state.timerSeconds === sc.deteriorationCue.atSeconds) {
+          renderDeteriorationCue();
+        }
+        if (state.timerSeconds % 5 === 0) {
+          saveActiveSession();
+        }
       }, 1000);
     }
 
@@ -2812,7 +3315,8 @@
         startTimer();
       }
 
-      if (state.selectedItemId !== target.id || !state.currentSessionEntryId) {
+      const alreadyLoggedCurrent = state.selectedItemId === target.id && !!state.currentSessionEntryId;
+      if (!alreadyLoggedCurrent) {
         finalizeCurrentItemStay();
         const entryId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         state.timeLog.push({
@@ -2830,15 +3334,16 @@
         }
       }
 
-      if (target.id === "reassess_arrest" && !state.deteriorated) {
+      if (target.triggersDeterioration && !state.deteriorated) {
         state.deteriorated = true;
       }
 
       state.selectedItemId = target.id;
+      saveActiveSession();
       renderAll();
     }
 
-    function toggleInterventionDone(intId, label, rubricId) {
+    function toggleInterventionDone(intId, label, rubricId, triggersDeterioration) {
       if (!state.timerRunning && !state.trainingCompleted) {
         startTimer();
       }
@@ -2855,17 +3360,53 @@
           type: "interv",
           intId: intId,
           label: label,
+          rubricId: rubricId || "",
           startSec: ts,
           endSec: ts,
           staySec: 0
         });
 
-        if ((intId === "airway_suction" || intId === "needle_decomp" || intId === "cpr_aed") && !state.deteriorated) {
+        if (triggersDeterioration && !state.deteriorated) {
           state.deteriorated = true;
         }
         showToast(`Done @ ${fmtTime(ts)}: ${label}`);
       }
 
+      saveActiveSession();
+      renderAll();
+    }
+
+    function toggleCriticalError(errId) {
+      const sc = getActiveScenario();
+      const errDef = (sc.criticalErrors || []).find(e => e.id === errId);
+      if (!errDef) return;
+
+      if (!state.timerRunning && !state.trainingCompleted) {
+        startTimer();
+      }
+
+      if (state.loggedErrors[errId] !== undefined) {
+        delete state.loggedErrors[errId];
+        state.timeLog = state.timeLog.filter(e => !(e.type === "error" && e.errId === errId));
+        showToast(`Unchecked error: ${errDef.label}`);
+      } else {
+        const ts = state.timerSeconds;
+        state.loggedErrors[errId] = ts;
+        state.timeLog.push({
+          id: `err_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: "error",
+          errId: errDef.id,
+          label: errDef.label,
+          detail: errDef.detail || "",
+          rubricId: errDef.rubricId || "",
+          startSec: ts,
+          endSec: ts,
+          staySec: 0
+        });
+        showToast(`Critical Error @ ${fmtTime(ts)}: ${errDef.label}`);
+      }
+
+      saveActiveSession();
       renderAll();
     }
 
@@ -2875,30 +3416,25 @@
       const firstItem = getFlatItems(sc)[0];
       state.timerSeconds = 0;
       state.deteriorated = false;
+      state.cueDismissed = false;
       state.assessedItems = {};
       state.doneInterventions = {};
+      state.loggedErrors = {};
       state.timeLog = [];
       state.outcomeOverrides = {};
       state.trainingCompleted = false;
+      state.candidateName = "";
+      state.evalDate = new Date().toISOString().slice(0, 10);
       state.rubricGrades = {};
       state.overallRating = "";
       state.remarks = "";
       state.selectedItemId = firstItem ? firstItem.id : null;
       state.currentSessionEntryId = null;
 
-      if (firstItem) {
-        const entryId = `log_init_${Date.now()}`;
-        state.timeLog.push({
-          id: entryId,
-          type: "assess",
-          itemId: firstItem.id,
-          label: firstItem.title,
-          startSec: 0,
-          endSec: null,
-          staySec: 0
-        });
-        state.currentSessionEntryId = entryId;
-        state.assessedItems[firstItem.id] = 0;
+      try {
+        localStorage.removeItem(STORAGE_KEY_ACTIVE_SESSION);
+      } catch (e) {
+        /* ignore */
       }
 
       updateTimerUI();
@@ -2906,7 +3442,7 @@
     }
 
     /* =========================================================================
-       5. EXPECTED OUTCOMES EVALUATION & UI RENDERING
+       5. EXPECTED OUTCOMES EVALUATION, RUBRIC EVIDENCE & UI RENDERING
        ========================================================================= */
     function evaluateExpectedOutcomes(sc) {
       const defs = Array.isArray(sc.expectedOutcomes) && sc.expectedOutcomes.length > 0
@@ -2923,7 +3459,7 @@
         const reqItems = def.requiredItemIds || [];
         const reqInts = def.requiredIntIds || [];
         const itemsDone = reqItems.every(id => state.assessedItems[id] !== undefined);
-        const intsDone = reqInts.every(id => !!state.doneInterventions[id]);
+        const intsDone = reqInts.every(id => state.doneInterventions[id] !== undefined);
         const autoAchieved = (reqItems.length > 0 || reqInts.length > 0) && itemsDone && intsDone;
         const achieved = state.outcomeOverrides[def.id] !== undefined
           ? state.outcomeOverrides[def.id]
@@ -2954,10 +3490,37 @@
       };
     }
 
+    function getRubricEvidence(sc, rubricId) {
+      const doneTx = [];
+      const missedTx = [];
+      const errors = [];
+
+      getFlatItems(sc).forEach(it => {
+        const tc = it.timeCritical;
+        if (!tc || tc.rubricId !== rubricId) return;
+        const doneAt = state.doneInterventions[tc.intId];
+        if (doneAt !== undefined) {
+          doneTx.push({ label: tc.label, timeSec: doneAt });
+        } else {
+          missedTx.push({ label: tc.label });
+        }
+      });
+
+      (sc.criticalErrors || []).forEach(err => {
+        if (err.rubricId !== rubricId) return;
+        const errAt = state.loggedErrors[err.id];
+        if (errAt !== undefined) {
+          errors.push({ label: err.label, timeSec: errAt });
+        }
+      });
+
+      return { doneTx, missedTx, errors };
+    }
+
     function renderScenarioSelect() {
       const sel = document.getElementById("caseSelect");
       sel.innerHTML = getAllScenarios()
-        .map(s => `<option value="${s.id}" ${s.id === state.activeScenarioId ? "selected" : ""}>${s.title}</option>`)
+        .map(s => `<option value="${escapeHtml(s.id)}" ${s.id === state.activeScenarioId ? "selected" : ""}>${escapeHtml(s.title)}</option>`)
         .join("");
     }
 
@@ -2977,36 +3540,50 @@
       document.getElementById("vitalsGrid").innerHTML = `
         <div class="v-box">
           <div class="v-lbl">BP</div>
-          <div class="v-val ${v.bpClass || ""}">${v.bp}</div>
+          <div class="v-val ${escapeHtml(v.bpClass || "")}">${escapeHtml(v.bp)}</div>
         </div>
         <div class="v-box">
           <div class="v-lbl">Heart Rate</div>
-          <div class="v-val ${v.hrClass || ""}">${v.hr}</div>
+          <div class="v-val ${escapeHtml(v.hrClass || "")}">${escapeHtml(v.hr)}</div>
         </div>
         <div class="v-box">
           <div class="v-lbl">Resp Rate</div>
-          <div class="v-val ${v.rrClass || ""}">${v.rr}</div>
+          <div class="v-val ${escapeHtml(v.rrClass || "")}">${escapeHtml(v.rr)}</div>
         </div>
         <div class="v-box">
           <div class="v-lbl">SpO2</div>
-          <div class="v-val ${v.spo2Class || ""}">${v.spo2}</div>
+          <div class="v-val ${escapeHtml(v.spo2Class || "")}">${escapeHtml(v.spo2)}</div>
         </div>
       `;
 
       document.getElementById("vitalsGridBottom").innerHTML = `
         <div class="v-box">
           <div class="v-lbl">LOC / GCS</div>
-          <div class="v-val sm ${v.gcsClass || ""}">${v.gcs}</div>
+          <div class="v-val sm ${escapeHtml(v.gcsClass || "")}">${escapeHtml(v.gcs)}</div>
         </div>
         <div class="v-box">
           <div class="v-lbl">H'stix (BGL)</div>
-          <div class="v-val ${v.hstixClass || ""}">${v.hstix || "—"}</div>
+          <div class="v-val ${escapeHtml(v.hstixClass || "")}">${escapeHtml(v.hstix || "—")}</div>
         </div>
         <div class="v-box">
           <div class="v-lbl">Skin</div>
-          <div class="v-val sm ${v.skinClass || ""}">${v.skin}</div>
+          <div class="v-val sm ${escapeHtml(v.skinClass || "")}">${escapeHtml(v.skin)}</div>
         </div>
       `;
+
+      const extraBar = document.getElementById("vitalsExtraBar");
+      if (v.extra) {
+        extraBar.innerHTML = `
+          <div class="vitals-extra-bar">
+            <span class="vitals-extra-lbl">EtCO2 / Cue</span>
+            <span class="vitals-extra-val ${escapeHtml(v.extraClass || "")}">${escapeHtml(v.extra)}</span>
+          </div>
+        `;
+      } else {
+        extraBar.innerHTML = "";
+      }
+
+      renderDeteriorationCue();
 
       const flowHtml = (sc.sequenceGroups || [])
         .map(grp => {
@@ -3034,6 +3611,8 @@
                 badgeHtml = `<span class="fib-badge crit">TX!</span>`;
               } else if (tc && tcDone) {
                 badgeHtml = `<span class="fib-badge done">✓</span>`;
+              } else if (isSelected && !visited) {
+                badgeHtml = `<span class="fib-badge ready">READY</span>`;
               } else if (isSelected) {
                 badgeHtml = `<span class="fib-badge active-now">NOW</span>`;
               } else if (visited) {
@@ -3041,8 +3620,8 @@
               }
 
               return `
-                <button type="button" class="${btnCls}" data-item-id="${it.id}">
-                  <span class="fib-name">${it.btnLabel}</span>
+                <button type="button" class="${btnCls}" data-item-id="${escapeHtml(it.id)}">
+                  <span class="fib-name">${escapeHtml(it.btnLabel)}</span>
                   ${badgeHtml}
                 </button>
               `;
@@ -3051,7 +3630,7 @@
 
           return `
             <div class="flow-phase-block ${blockSpanCls}">
-              <div class="flow-phase-title">${grp.groupTitle}</div>
+              <div class="flow-phase-title">${escapeHtml(grp.groupTitle)}</div>
               <div class="item-btn-grid ${gridColsCls}">${btns}</div>
             </div>
           `;
@@ -3071,12 +3650,17 @@
         return;
       }
 
+      const isLogged = state.assessedItems[item.id] !== undefined;
+      const previewPillHtml = !isLogged
+        ? `<span class="ds-preview-pill">Preview — Tap button on left to log when candidate performs</span>`
+        : "";
+
       const bulletsHtml = (item.bullets || [])
-        .map(b => `<li>${b}</li>`)
+        .map(b => `<li>${escapeHtml(b)}</li>`)
         .join("");
 
       const detailHtml = item.detail
-        ? `<div class="ds-readout-detail">${item.detail}</div>`
+        ? `<div class="ds-readout-detail">${escapeHtml(item.detail)}</div>`
         : "";
 
       let tcHtml = "";
@@ -3087,14 +3671,17 @@
         tcHtml = `
           <div class="tc-box ${isDone ? "done" : ""}">
             <div class="tc-box-text">
-              ${isDone ? `✓ ${tc.label} (@ ${fmtTime(doneAt)})` : `TIME-CRITICAL: ${tc.actionText}`}
+              ${isDone
+                ? `✓ ${escapeHtml(tc.label)} (@ ${fmtTime(doneAt)})`
+                : `TIME-CRITICAL: ${escapeHtml(tc.actionText)}`}
             </div>
             <button
               type="button"
               class="tc-action-btn ${isDone ? "done" : ""}"
-              data-tc-int-id="${tc.intId}"
-              data-tc-label="${tc.label.replace(/"/g, "&quot;")}"
-              data-tc-rubric="${tc.rubricId || ""}"
+              data-tc-int-id="${escapeHtml(tc.intId)}"
+              data-tc-label="${escapeHtml(tc.label)}"
+              data-tc-rubric="${escapeHtml(tc.rubricId || "")}"
+              data-tc-triggers-det="${tc.triggersDeterioration ? "1" : ""}"
             >
               ${isDone ? "✓ Completed (Undo)" : "Mark Done"}
             </button>
@@ -3105,9 +3692,10 @@
       container.innerHTML = `
         <div class="ds-top">
           <div>
-            <div class="ds-kicker">${item.phaseLabel || ""}</div>
-            <div class="ds-title">${item.title}</div>
+            <div class="ds-kicker">${escapeHtml(item.phaseLabel || "")}</div>
+            <div class="ds-title">${escapeHtml(item.title)}</div>
           </div>
+          ${previewPillHtml}
         </div>
 
         <div class="ds-readout">
@@ -3117,6 +3705,44 @@
         </div>
 
         ${tcHtml}
+      `;
+    }
+
+    function renderCriticalErrorsCard() {
+      const card = document.getElementById("criticalErrorsCard");
+      const sc = getActiveScenario();
+      const errs = Array.isArray(sc.criticalErrors) ? sc.criticalErrors : [];
+      if (errs.length === 0) {
+        card.style.display = "none";
+        card.innerHTML = "";
+        return;
+      }
+
+      card.style.display = "flex";
+      const loggedCount = errs.filter(e => state.loggedErrors[e.id] !== undefined).length;
+      const chipsHtml = errs
+        .map(err => {
+          const errAt = state.loggedErrors[err.id];
+          const isLogged = errAt !== undefined;
+          return `
+            <button
+              type="button"
+              class="error-chip ${isLogged ? "logged" : ""}"
+              data-error-id="${escapeHtml(err.id)}"
+              title="${escapeHtml(err.detail || "")}"
+            >
+              ${isLogged ? `✕ ${fmtTime(errAt)} · ${escapeHtml(err.label)}` : `⚠ ${escapeHtml(err.label)}`}
+            </button>
+          `;
+        })
+        .join("");
+
+      card.innerHTML = `
+        <div class="panel-head">
+          <span class="panel-title">Contraindications &amp; Critical Error Flags</span>
+          <span style="font-size: 12px; font-weight: 800; color: var(--red-bright);">${loggedCount} flagged</span>
+        </div>
+        <div class="error-chip-grid">${chipsHtml}</div>
       `;
     }
 
@@ -3130,12 +3756,19 @@
       card.style.display = "flex";
       const sc = getActiveScenario();
       const evalRes = evaluateExpectedOutcomes(sc);
+      const loggedErrIds = Object.keys(state.loggedErrors);
 
       document.getElementById("logCountBadge").textContent = `${state.timeLog.length} logged`;
 
+      const errAlertHtml = loggedErrIds.length > 0
+        ? `<div class="outcomes-banner crit-alert">
+             <span>✕ ${loggedErrIds.length} CRITICAL ERROR / CONTRAINDICATION FLAGGED DURING SCENARIO</span>
+           </div>`
+        : "";
+
       const renderOutcomeItem = o => `
-        <button type="button" class="outcome-row ${o.achieved ? "achieved" : "missed"}" data-outcome-id="${o.id}">
-          <span class="outcome-label">${o.text}</span>
+        <button type="button" class="outcome-row ${o.achieved ? "achieved" : "missed"}" data-outcome-id="${escapeHtml(o.id)}">
+          <span class="outcome-label">${escapeHtml(o.text)}</span>
           <span class="outcome-pill ${o.achieved ? "achieved" : "missed"}">
             ${o.achieved ? "✓ Achieved" : "✗ Missed"}
           </span>
@@ -3144,6 +3777,7 @@
 
       document.getElementById("outcomesSummaryWrap").innerHTML = `
         <div class="outcomes-box">
+          ${errAlertHtml}
           <div class="outcomes-banner ${evalRes.allAchieved ? "all-ok" : "partial"}">
             <span>
               ${evalRes.allAchieved
@@ -3178,12 +3812,22 @@
         ? `<div class="log-row"><span class="log-text">No items logged.</span></div>`
         : state.timeLog
             .map(entry => {
+              if (entry.type === "error") {
+                return `
+                  <div class="log-row error-row">
+                    <span class="log-time">${fmtTime(entry.startSec)}</span>
+                    <span class="log-badge error">CRITICAL ERROR</span>
+                    <span class="log-text">${escapeHtml(entry.label)}</span>
+                    ${entry.detail ? `<div class="log-detail-sub">${escapeHtml(entry.detail)}</div>` : ""}
+                  </div>
+                `;
+              }
               if (entry.type === "interv") {
                 return `
                   <div class="log-row">
                     <span class="log-time">${fmtTime(entry.startSec)}</span>
                     <span class="log-badge interv">Intervention</span>
-                    <span class="log-text">${entry.label}</span>
+                    <span class="log-text">${escapeHtml(entry.label)}</span>
                   </div>
                 `;
               }
@@ -3194,7 +3838,7 @@
                   <span class="log-time">${fmtTime(entry.startSec)} → ${endStr}</span>
                   <span class="log-dur">Stayed ${fmtDuration(stayVal)}</span>
                   <span class="log-badge assess">Assessment</span>
-                  <span class="log-text">${entry.label}</span>
+                  <span class="log-text">${escapeHtml(entry.label)}</span>
                 </div>
               `;
             })
@@ -3223,20 +3867,33 @@
         const rowsHtml = sec.items
           .map(it => {
             const current = state.rubricGrades[it.id] || "";
+            const ev = getRubricEvidence(sc, it.id);
+            const evChips = [
+              ...ev.doneTx.map(d => `<span class="ev-chip done">✓ ${fmtTime(d.timeSec)} · ${escapeHtml(d.label)}</span>`),
+              ...ev.missedTx.map(m => `<span class="ev-chip missed">⚠ Missed TX: ${escapeHtml(m.label)}</span>`),
+              ...ev.errors.map(er => `<span class="ev-chip err">✕ ${fmtTime(er.timeSec)} · ${escapeHtml(er.label)}</span>`)
+            ];
+            const evHtml = evChips.length > 0
+              ? `<div class="rubric-evidence-row">${evChips.join("")}</div>`
+              : "";
+
             const btnsHtml = scales
               .map(s => `
                 <button
                   type="button"
                   class="scale-btn ${current === s.key ? s.cls : ""}"
-                  data-rubric-item="${it.id}"
-                  data-rubric-val="${s.key}"
-                >${s.key}</button>
+                  data-rubric-item="${escapeHtml(it.id)}"
+                  data-rubric-val="${escapeHtml(s.key)}"
+                >${escapeHtml(s.key)}</button>
               `)
               .join("");
 
             return `
               <div class="rubric-row">
-                <div class="rubric-item-text">${it.text}</div>
+                <div class="rubric-item-text">
+                  <span>${escapeHtml(it.text)}</span>
+                  ${evHtml}
+                </div>
                 <div class="scale-btns">${btnsHtml}</div>
               </div>
             `;
@@ -3246,7 +3903,7 @@
         return `
           <div class="rubric-section">
             <div class="rubric-sec-head">
-              <span class="rubric-sec-title">${sec.title}</span>
+              <span class="rubric-sec-title">${escapeHtml(sec.title)}</span>
             </div>
             ${rowsHtml}
           </div>
@@ -3265,8 +3922,8 @@
           <button
             type="button"
             class="scale-btn ${state.overallRating === o.val ? o.cls : ""}"
-            data-overall-val="${o.val}"
-          >${o.val}</button>
+            data-overall-val="${escapeHtml(o.val)}"
+          >${escapeHtml(o.val)}</button>
         `)
         .join("");
 
@@ -3281,13 +3938,13 @@
             id="inpCandidateName"
             class="gs-input"
             placeholder="Candidate Name"
-            value="${(state.candidateName || "").replace(/"/g, "&quot;")}"
+            value="${escapeHtml(state.candidateName || "")}"
           />
           <input
             type="date"
             id="inpEvalDate"
             class="gs-input"
-            value="${state.evalDate}"
+            value="${escapeHtml(state.evalDate)}"
           />
         </div>
 
@@ -3295,14 +3952,14 @@
 
         <div class="rubric-section">
           <div class="rubric-sec-head">
-            <span class="rubric-sec-title">Overall Rating &amp; Remarks (${sc.scenarioNumber || sc.title})</span>
+            <span class="rubric-sec-title">Overall Rating &amp; Remarks (${escapeHtml(sc.scenarioNumber || sc.title)})</span>
           </div>
           <div class="rubric-row">
             <div class="rubric-item-text">Overall Rating</div>
             <div class="scale-btns">${overallHtml}</div>
           </div>
           <div style="padding: 10px 13px;">
-            <textarea id="inpRemarks" class="notes-area" placeholder="Remarks...">${state.remarks || ""}</textarea>
+            <textarea id="inpRemarks" class="notes-area" placeholder="Remarks...">${escapeHtml(state.remarks || "")}</textarea>
           </div>
         </div>
       `;
@@ -3311,14 +3968,15 @@
     function renderPrintDocument() {
       const sc = getActiveScenario();
       const evalRes = evaluateExpectedOutcomes(sc);
+      const loggedErrIds = Object.keys(state.loggedErrors);
       const checkMark = (itemId, val) => (state.rubricGrades[itemId] === val ? "✔" : "");
 
       const rubricRowsHtml = RUBRIC_SECTIONS.map(sec => {
-        const headerRow = `<tr class="pdf-sec-row"><td colspan="5">${sec.title}</td></tr>`;
+        const headerRow = `<tr class="pdf-sec-row"><td colspan="5">${escapeHtml(sec.title)}</td></tr>`;
         const itemRows = sec.items
           .map(it => `
             <tr>
-              <td>${it.text}</td>
+              <td>${escapeHtml(it.text)}</td>
               <td class="center">${checkMark(it.id, "Excellent")}</td>
               <td class="center">${checkMark(it.id, "Good")}</td>
               <td class="center">${checkMark(it.id, "Pass")}</td>
@@ -3332,8 +3990,8 @@
       const outcomeRowsHtml = evalRes.list
         .map(o => `
           <tr>
-            <td><strong>${o.category}</strong></td>
-            <td>${o.text}</td>
+            <td><strong>${escapeHtml(o.category)}</strong></td>
+            <td>${escapeHtml(o.text)}</td>
             <td class="center">${o.achieved ? "✔ Achieved" : "✗ Missed"}</td>
           </tr>
         `)
@@ -3343,13 +4001,23 @@
         ? `<tr><td colspan="4">No actions recorded.</td></tr>`
         : state.timeLog
             .map(entry => {
+              if (entry.type === "error") {
+                return `
+                  <tr class="pdf-err-row">
+                    <td>${fmtTime(entry.startSec)}</td>
+                    <td>—</td>
+                    <td>CRITICAL ERROR</td>
+                    <td>${escapeHtml(entry.label)}${entry.detail ? ` — ${escapeHtml(entry.detail)}` : ""}</td>
+                  </tr>
+                `;
+              }
               if (entry.type === "interv") {
                 return `
                   <tr>
                     <td>${fmtTime(entry.startSec)}</td>
                     <td>—</td>
                     <td>Intervention</td>
-                    <td>${entry.label}</td>
+                    <td>${escapeHtml(entry.label)}</td>
                   </tr>
                 `;
               }
@@ -3360,11 +4028,15 @@
                   <td>${fmtTime(entry.startSec)} → ${endStr}</td>
                   <td>${fmtDuration(stayVal)}</td>
                   <td>Assessment</td>
-                  <td>${entry.label}</td>
+                  <td>${escapeHtml(entry.label)}</td>
                 </tr>
               `;
             })
             .join("");
+
+      const pdfErrorBanner = loggedErrIds.length > 0
+        ? `<div class="pdf-error-summary">CRITICAL ERRORS / CONTRAINDICATIONS FLAGGED: ${loggedErrIds.length}</div>`
+        : "";
 
       document.getElementById("printDocument").innerHTML = `
         <!-- FRONT PAGE (PAGE 1): GFS FORM OM165 GRADING RUBRIC -->
@@ -3378,9 +4050,9 @@
           </div>
 
           <div class="pdf-meta-grid">
-            <div><strong>Candidate:</strong> ${state.candidateName || "________________"}</div>
-            <div><strong>Scenario:</strong> ${sc.scenarioNumber || sc.title}</div>
-            <div><strong>Date:</strong> ${state.evalDate || "________"}</div>
+            <div><strong>Candidate:</strong> ${escapeHtml(state.candidateName) || "________________"}</div>
+            <div><strong>Scenario:</strong> ${escapeHtml(sc.scenarioNumber || sc.title)}</div>
+            <div><strong>Date:</strong> ${escapeHtml(state.evalDate) || "________"}</div>
             <div><strong>Total Time:</strong> ${fmtTime(state.timerSeconds)}</div>
           </div>
 
@@ -3407,7 +4079,7 @@
               &nbsp;&nbsp;[ ${state.overallRating === "C - Pass" ? "✔" : " "} ] C - Pass
               &nbsp;&nbsp;[ ${state.overallRating === "D - Fail" ? "✔" : " "} ] D - Fail
             </div>
-            <div><strong>Remarks:</strong> ${state.remarks || "—"}</div>
+            <div><strong>Remarks:</strong> ${escapeHtml(state.remarks) || "—"}</div>
           </div>
         </div>
 
@@ -3416,10 +4088,12 @@
           <div class="pdf-header">
             <div>
               <div class="pdf-title">Chronological Time Log &amp; Expected Outcomes</div>
-              <div class="pdf-sub">${sc.title} · Candidate: ${state.candidateName || "—"}</div>
+              <div class="pdf-sub">${escapeHtml(sc.title)} · Candidate: ${escapeHtml(state.candidateName) || "—"}</div>
             </div>
             <div class="pdf-sub">Page 2 of 2 (Back)</div>
           </div>
+
+          ${pdfErrorBanner}
 
           <div class="pdf-outcome-summary">
             ${evalRes.allAchieved
@@ -3445,7 +4119,7 @@
               <tr>
                 <th style="width: 110px;">Time Window</th>
                 <th style="width: 80px;">Stay Duration</th>
-                <th style="width: 90px;">Type</th>
+                <th style="width: 110px;">Type</th>
                 <th>Assessment / Intervention Detail</th>
               </tr>
             </thead>
@@ -3458,9 +4132,12 @@
     }
 
     function renderAll() {
+      const sc = getActiveScenario();
+      document.title = `Medical Training Console — ${sc.title}`;
       renderScenarioSelect();
       renderLeftPane();
       renderDetailSpotlight();
+      renderCriticalErrorsCard();
       renderTimeLog();
       renderRubric();
     }
@@ -3497,13 +4174,23 @@
     }
 
     document.getElementById("caseSelect").addEventListener("change", e => {
-      state.activeScenarioId = e.target.value;
+      const nextId = e.target.value;
+      if (nextId === state.activeScenarioId) return;
+      if (hasActiveProgress()) {
+        const ok = window.confirm("Switch scenario? Current unsaved training session will be cleared.");
+        if (!ok) {
+          e.target.value = state.activeScenarioId;
+          return;
+        }
+      }
+      state.activeScenarioId = nextId;
       resetAll();
     });
 
     document.getElementById("btnTimerToggle").addEventListener("click", () => {
       if (state.timerRunning) {
         pauseTimer();
+        saveActiveSession();
       } else {
         startTimer();
       }
@@ -3533,12 +4220,30 @@
 
     document.getElementById("btnStageInitial").addEventListener("click", () => {
       state.deteriorated = false;
+      saveActiveSession();
       renderLeftPane();
     });
 
     document.getElementById("btnStageDeteriorate").addEventListener("click", () => {
       state.deteriorated = true;
+      saveActiveSession();
       renderLeftPane();
+    });
+
+    document.getElementById("deteriorationCueBar").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cue-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-cue-action");
+      if (action === "trigger") {
+        state.deteriorated = true;
+        saveActiveSession();
+        renderLeftPane();
+        showToast("Deteriorated stage activated");
+      } else if (action === "dismiss") {
+        state.cueDismissed = true;
+        saveActiveSession();
+        renderDeteriorationCue();
+      }
     });
 
     document.getElementById("leftFlowScroll").addEventListener("click", e => {
@@ -3553,14 +4258,22 @@
       toggleInterventionDone(
         btn.getAttribute("data-tc-int-id"),
         btn.getAttribute("data-tc-label"),
-        btn.getAttribute("data-tc-rubric")
+        btn.getAttribute("data-tc-rubric"),
+        btn.getAttribute("data-tc-triggers-det") === "1"
       );
+    });
+
+    document.getElementById("criticalErrorsCard").addEventListener("click", e => {
+      const btn = e.target.closest("[data-error-id]");
+      if (!btn) return;
+      toggleCriticalError(btn.getAttribute("data-error-id"));
     });
 
     document.getElementById("btnCompleteTraining").addEventListener("click", () => {
       finalizeCurrentItemStay();
       pauseTimer();
       state.trainingCompleted = true;
+      saveActiveSession();
       renderAll();
       const logEl = document.getElementById("timeLogCard");
       if (logEl) {
@@ -3578,6 +4291,7 @@
       const found = evalRes.list.find(x => x.id === oid);
       if (found) {
         state.outcomeOverrides[oid] = !found.achieved;
+        saveActiveSession();
         renderTimeLog();
       }
     });
@@ -3592,6 +4306,7 @@
         } else {
           state.rubricGrades[itemId] = val;
         }
+        saveActiveSession();
         renderRubric();
         return;
       }
@@ -3600,6 +4315,7 @@
       if (ovBtn) {
         const val = ovBtn.getAttribute("data-overall-val");
         state.overallRating = state.overallRating === val ? "" : val;
+        saveActiveSession();
         renderRubric();
       }
     });
@@ -3607,10 +4323,13 @@
     document.getElementById("rubricSectionWrap").addEventListener("input", e => {
       if (e.target.id === "inpCandidateName") {
         state.candidateName = e.target.value;
+        saveActiveSession();
       } else if (e.target.id === "inpEvalDate") {
         state.evalDate = e.target.value;
+        saveActiveSession();
       } else if (e.target.id === "inpRemarks") {
         state.remarks = e.target.value;
+        saveActiveSession();
       }
     });
 
@@ -3619,6 +4338,7 @@
         finalizeCurrentItemStay();
         pauseTimer();
         state.trainingCompleted = true;
+        saveActiveSession();
         renderAll();
       }
       renderPrintDocument();
@@ -3627,15 +4347,9 @@
 
     document.getElementById("btnJsonModal").addEventListener("click", () => {
       const sc = getActiveScenario();
-      const exportObj = { ...sc };
-      if (!exportObj.vitals && typeof sc.computeVitals === "function") {
-        exportObj.vitals = {
-          initial: sc.computeVitals({}, false),
-          deteriorated: sc.computeVitals({}, true)
-        };
-      }
-      delete exportObj.computeVitals;
-      document.getElementById("jsonTextarea").value = JSON.stringify(exportObj, null, 2);
+      document.getElementById("jsonTextarea").value = JSON.stringify(sc, null, 2);
+      const delBtn = document.getElementById("btnDeleteCustomScenario");
+      delBtn.style.display = isCustomScenario(sc.id) ? "inline-flex" : "none";
       document.getElementById("jsonModal").classList.add("open");
     });
 
@@ -3667,6 +4381,21 @@
       reader.readAsText(file);
     });
 
+    document.getElementById("btnDownloadJson").addEventListener("click", () => {
+      const sc = getActiveScenario();
+      const text = document.getElementById("jsonTextarea").value || JSON.stringify(sc, null, 2);
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${sc.id || "scenario"}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${sc.id || "scenario"}.json`);
+    });
+
     document.getElementById("btnCopyJson").addEventListener("click", () => {
       copyTextSafe(document.getElementById("jsonTextarea").value);
       showToast("Scenario JSON copied");
@@ -3676,8 +4405,34 @@
       importScenarioFromText(document.getElementById("jsonTextarea").value);
     });
 
-    // Initialize first assessment entry cleanly on load
-    resetAll();
+    document.getElementById("btnDeleteCustomScenario").addEventListener("click", () => {
+      const sc = getActiveScenario();
+      if (!isCustomScenario(sc.id)) return;
+      if (!window.confirm(`Delete custom scenario "${sc.title}"?`)) return;
+      state.customScenarios = state.customScenarios.filter(s => s.id !== sc.id);
+      saveCustomScenarios(state.customScenarios);
+      state.activeScenarioId = SCENARIOS[0].id;
+      document.getElementById("jsonModal").classList.remove("open");
+      resetAll();
+      showToast(`Deleted: ${sc.title}`);
+    });
+
+    window.addEventListener("pagehide", saveActiveSession);
+    window.addEventListener("beforeunload", saveActiveSession);
+
+    if (
+      "serviceWorker" in navigator &&
+      (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
+    ) {
+      navigator.serviceWorker
+        .register("./gfs-training-sw.js", { scope: "./gfs-medical-training-console" })
+        .catch(() => {});
+    }
+
+    // Boot: restore crash-recovery session if available, else start clean
+    if (!tryRestoreActiveSession()) {
+      resetAll();
+    }
   </script>
 </body>
 </html>

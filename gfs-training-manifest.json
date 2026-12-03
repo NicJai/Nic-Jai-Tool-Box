@@ -1,0 +1,19 @@
+{
+  "name": "GFS Medical Training Console",
+  "short_name": "GFS Trainer",
+  "description": "Offline-first iPad Clinical Instructor Training Console based on GFS Form No. OM165",
+  "start_url": "./gfs-medical-training-console.html",
+  "scope": "./gfs-medical-training-console",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#f8fafc",
+  "icons": [
+    {
+      "src": "./gfs-training-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
