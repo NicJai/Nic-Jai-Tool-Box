@@ -1,0 +1,19 @@
+{
+  "name": "GFS Clinical Record",
+  "short_name": "GFS Record",
+  "description": "Offline-first iPad Clinical Record & BLS Arrest Mode Logger for Government Flying Service (HK)",
+  "start_url": "./gfs-clinical-record.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./gfs-clinical-assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
