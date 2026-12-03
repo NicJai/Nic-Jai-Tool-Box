@@ -148,3 +148,113 @@
   .arrest-mode-root .am-timer.am-due,.arrest-mode-root .am-banner,.arrest-mode-root .am-card.am-suggest{animation:none}
   .arrest-mode-root .am-timer.am-due,.arrest-mode-root .am-banner{background:#dc2626;color:#fff}
 }
+
+/* Compact Single-Screen iPad Portrait Cockpit (Timer as Main Focus) */
+.arrest-mode-root {
+  padding: 8px 10px !important;
+}
+.arrest-mode-root .am-compact-head {
+  margin-bottom: 6px;
+  gap: 6px;
+}
+.arrest-mode-root .am-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.arrest-mode-root .am-compact-head .am-mini {
+  min-height: 40px;
+  padding: 5px 12px;
+  font-size: 0.86rem;
+}
+.arrest-mode-root .am-compact-mode {
+  margin-bottom: 8px;
+  padding: 4px;
+}
+.arrest-mode-root .am-compact-mode .am-mode-tab {
+  min-height: 38px;
+  padding: 5px 8px;
+  font-size: 0.86rem;
+}
+.arrest-mode-root .am-hero-focus {
+  margin-bottom: 7px;
+}
+.arrest-mode-root .am-hero-focus .am-tile {
+  padding: 10px 12px;
+  border-width: 3px;
+}
+.arrest-mode-root .am-hero-focus .am-big {
+  font-size: clamp(3.4rem, 13vw, 5.2rem);
+  line-height: 1.0;
+  margin: 2px 0;
+}
+.arrest-mode-root .am-compact-stats {
+  margin-bottom: 7px;
+  gap: 6px;
+}
+.arrest-mode-root .am-compact-stats .am-stat {
+  padding: 5px 4px;
+}
+.arrest-mode-root .am-compact-stats .am-stat b {
+  font-size: 1.15rem;
+}
+.arrest-mode-root .am-cockpit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+.arrest-mode-root .am-cockpit-grid .am-card {
+  padding: 5px;
+  border-radius: 11px;
+}
+.arrest-mode-root .am-cockpit-grid .am-btn {
+  min-height: 52px;
+  padding: 8px 10px;
+  font-size: 1.02rem;
+  border-radius: 9px;
+}
+.arrest-mode-root .am-cockpit-grid .am-btn small {
+  font-size: 0.72rem;
+  margin-top: 1px;
+}
+.arrest-mode-root .am-support-strip {
+  background: var(--am-panel);
+  border: 1px solid var(--am-line);
+  border-radius: 11px;
+  padding: 6px 8px;
+  margin-bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.arrest-mode-root .am-sup-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 38px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.arrest-mode-root .am-sup-row.am-sup-airway {
+  grid-template-columns: 44px 1fr;
+}
+.arrest-mode-root .am-sup-lbl {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--am-mute);
+  text-transform: uppercase;
+}
+.arrest-mode-root .am-sup-btn {
+  min-height: 40px !important;
+  padding: 5px 6px !important;
+  font-size: 0.84rem !important;
+  border-radius: 8px !important;
+}
+.arrest-mode-root .am-log-drawer {
+  margin-bottom: 0;
+  padding: 8px 10px;
+}
+.arrest-mode-root .am-log-drawer > summary {
+  min-height: 36px;
+  font-size: 0.86rem;
+}

@@ -238,6 +238,9 @@
 
         const ui = {
             activePartTab: 'part1',
+            activeSpecialTab: 'bls',
+            dripVolume: 500,
+            dripFactor: 20,
             selectedAvpu: '',
             airwayPatent: '',
             airwayAdjunct: '',
@@ -489,16 +492,81 @@
                 allBtn.setAttribute('aria-selected', showAll ? 'true' : 'false');
             }
 
-            const inpCol = el('inputsColumn');
-            if (inpCol && !scrollToSection) {
-                inpCol.scrollTop = 0;
+            const wg = document.querySelector('.workspace-grid');
+            if (wg) {
+                wg.scrollTop = 0;
             }
             if (scrollToSection && !showAll && PART_TAB_MAP[valid]) {
                 const targetSec = el(PART_TAB_MAP[valid].secId);
                 if (targetSec) {
-                    targetSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    targetSec.scrollIntoView({ behavior: 'auto', block: 'start' });
                 }
             }
+        }
+
+        const DRIP_SCHEDULES = [
+            { label: '30 min', sub: 'Stat / Bolus', hours: 0.5 },
+            { label: 'q1h', sub: 'Over 1 hr', hours: 1 },
+            { label: 'q2h', sub: 'Over 2 hrs', hours: 2 },
+            { label: 'q3h', sub: 'Over 3 hrs', hours: 3 },
+            { label: 'q4h', sub: 'Over 4 hrs', hours: 4 },
+            { label: 'q6h', sub: 'Over 6 hrs', hours: 6 },
+            { label: 'q8h (TDS)', sub: 'Over 8 hrs', hours: 8 },
+            { label: 'q12h (BD)', sub: 'Over 12 hrs', hours: 12 },
+            { label: 'q24h (OD)', sub: 'Over 24 hrs', hours: 24 }
+        ];
+
+        function renderDripRateTable() {
+            const tbody = el('dripRateTableBody');
+            if (!tbody) return;
+            const vol = Number(ui.dripVolume) || 500;
+            const df = Number(ui.dripFactor) || 20;
+
+            document.querySelectorAll('#dripVolChips .ref-chip-btn').forEach((b) => {
+                b.classList.toggle('active', Number(b.getAttribute('data-val')) === vol);
+            });
+            document.querySelectorAll('#dripFactorChips .ref-chip-btn').forEach((b) => {
+                b.classList.toggle('active', Number(b.getAttribute('data-val')) === df);
+            });
+
+            tbody.innerHTML = DRIP_SCHEDULES.map((item) => {
+                const mlHr = vol / item.hours;
+                const dpm = (vol * df) / (item.hours * 60);
+                const dps = dpm / 60;
+                const mlHrStr = mlHr >= 100 ? String(Math.round(mlHr)) : mlHr.toFixed(1).replace(/\.0$/, '');
+                const dpmStr = dpm >= 10 ? String(Math.round(dpm)) : dpm.toFixed(1);
+                const dpsStr = dps >= 1 ? dps.toFixed(1) : dps.toFixed(2);
+                const secPerDrop = dps > 0 && dps < 1 ? (' <span class="ref-sub">(1 drop / ' + (1 / dps).toFixed(1) + 's)</span>') : '';
+                return '<tr>' +
+                    '<td><strong>' + escapeHtml(item.label) + '</strong><br><span class="ref-sub">' + escapeHtml(item.sub) + '</span></td>' +
+                    '<td>' + escapeHtml(mlHrStr) + ' mL/hr</td>' +
+                    '<td class="ref-highlight">' + escapeHtml(dpmStr) + ' <span class="ref-sub">drops/min</span></td>' +
+                    '<td class="ref-highlight">' + escapeHtml(dpsStr) + ' <span class="ref-sub">drops/sec</span>' + secPerDrop + '</td>' +
+                '</tr>';
+            }).join('');
+        }
+
+        function updateSpecialTabUI() {
+            const t = ui.activeSpecialTab || 'bls';
+            const bBls = el('btnSpecialBls');
+            const bDrip = el('btnSpecialDrip');
+            const bPaed = el('btnSpecialPaed');
+            if (bBls) {
+                bBls.className = 'special-subtab-btn' + (t === 'bls' ? ' active-bls' : '');
+                bBls.setAttribute('aria-selected', t === 'bls' ? 'true' : 'false');
+            }
+            if (bDrip) {
+                bDrip.className = 'special-subtab-btn' + (t === 'drip' ? ' active-drip' : '');
+                bDrip.setAttribute('aria-selected', t === 'drip' ? 'true' : 'false');
+            }
+            if (bPaed) {
+                bPaed.className = 'special-subtab-btn' + (t === 'paed' ? ' active-paed' : '');
+                bPaed.setAttribute('aria-selected', t === 'paed' ? 'true' : 'false');
+            }
+            if (el('specialPanelBls')) el('specialPanelBls').classList.toggle('hidden', t !== 'bls');
+            if (el('specialPanelDrip')) el('specialPanelDrip').classList.toggle('hidden', t !== 'drip');
+            if (el('specialPanelPaed')) el('specialPanelPaed').classList.toggle('hidden', t !== 'paed');
+            if (t === 'drip') renderDripRateTable();
         }
 
         function updateSideTabIndicators() {
@@ -549,15 +617,7 @@
         }
 
         function initThemeMode() {
-            const saved = safeStorage.getItem(THEME_KEY);
-            applyThemeMode(saved === 'day' ? 'day' : 'night');
-        }
-
-        function toggleThemeMode() {
-            const next = document.documentElement.classList.contains('day-mode') ? 'night' : 'day';
-            safeStorage.setItem(THEME_KEY, next);
-            applyThemeMode(next);
-            showToast(next === 'day' ? '☀️ Day Mode enabled' : '🌙 Night Mode enabled');
+            document.documentElement.classList.add('day-mode');
         }
 
         function setPortraitPreviewMode(open) {
@@ -569,9 +629,10 @@
                 btn.classList.toggle('active', isOpen);
                 btn.innerHTML = isOpen ? '📝 Form' : '📄 Preview';
             }
+            const wg = document.querySelector('.workspace-grid');
+            if (wg) wg.scrollTop = 0;
             if (isOpen) {
                 flushReportRender();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
 
@@ -3022,6 +3083,18 @@
         async function exportImagePNG() {
             const btn = el('btnPng');
             const origHtml = btn.innerHTML;
+            let imgWin = null;
+            try {
+                imgWin = window.open('', '_blank');
+                if (imgWin && imgWin.document) {
+                    imgWin.document.open();
+                    imgWin.document.write('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Generating PNG...</title><style>body{margin:0;background:#f8fafc;color:#0f172a;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;}</style></head><body><div><h3>⏳ Generating Clinical Record PNG...</h3></div></body></html>');
+                    imgWin.document.close();
+                }
+            } catch (e) {
+                imgWin = null;
+            }
+
             btn.innerHTML = '<span>⏳ Rendering...</span>';
             try {
                 await ensureExportLibs();
@@ -3029,31 +3102,33 @@
                 if (!canvas || canvas.width === 0 || canvas.height === 0) {
                     throw new Error('Empty canvas');
                 }
-                const dataUrl = canvas.toDataURL('image/png');
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('PNG blob failed');
+
+                if (lastPngBlobUrl) URL.revokeObjectURL(lastPngBlobUrl);
+                lastPngBlobUrl = URL.createObjectURL(blob);
                 const filename = 'GFS_Clinical_Record_' + state.missionType + '.png';
 
-                const previewImg = el('pngPreviewImg');
-                const dlBtn = el('pngModalDownloadBtn');
-                if (previewImg) previewImg.src = dataUrl;
-                if (dlBtn) {
-                    dlBtn.href = dataUrl;
-                    dlBtn.setAttribute('download', filename);
-                }
+                if (el('pngDirectLink')) el('pngDirectLink').href = lastPngBlobUrl;
+                if (el('pngFallbackBox')) el('pngFallbackBox').classList.remove('hidden');
 
-                canvas.toBlob((blob) => {
-                    if (!blob) return;
-                    if (lastPngBlobUrl) URL.revokeObjectURL(lastPngBlobUrl);
-                    lastPngBlobUrl = URL.createObjectURL(blob);
-                    if (el('pngDirectLink')) el('pngDirectLink').href = lastPngBlobUrl;
-                    if (el('pngFallbackBox')) el('pngFallbackBox').classList.remove('hidden');
-                }, 'image/png');
-
-                if (el('pngPreviewModal')) {
-                    el('pngPreviewModal').classList.remove('hidden');
+                if (imgWin && !imgWin.closed) {
+                    imgWin.location.href = lastPngBlobUrl;
+                    showToast('PNG opened in new page');
+                } else {
+                    const previewImg = el('pngPreviewImg');
+                    const dlBtn = el('pngModalDownloadBtn');
+                    if (previewImg) previewImg.src = lastPngBlobUrl;
+                    if (dlBtn) {
+                        dlBtn.href = lastPngBlobUrl;
+                        dlBtn.setAttribute('download', filename);
+                    }
+                    if (el('pngPreviewModal')) el('pngPreviewModal').classList.remove('hidden');
+                    showToast('PNG ready — long-press image to Save to Photos');
                 }
-                showToast('PNG ready — long-press image to Save to Photos');
             } catch (err) {
-                showToast('Unable to generate PNG — try Export PDF', true);
+                if (imgWin && !imgWin.closed) imgWin.close();
+                showToast('Unable to generate PNG — try Open PDF', true);
             } finally {
                 btn.innerHTML = origHtml;
             }
@@ -3062,6 +3137,18 @@
         async function exportReportPDF() {
             const btn = el('btnPdf');
             const origHtml = btn.innerHTML;
+            let pdfWin = null;
+            try {
+                pdfWin = window.open('', '_blank');
+                if (pdfWin && pdfWin.document) {
+                    pdfWin.document.open();
+                    pdfWin.document.write('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Generating PDF...</title><style>body{margin:0;background:#f8fafc;color:#0f172a;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;}</style></head><body><div><h3>⏳ Generating Portrait A4 PDF...</h3></div></body></html>');
+                    pdfWin.document.close();
+                }
+            } catch (e) {
+                pdfWin = null;
+            }
+
             btn.innerHTML = '<span>⏳ Generating...</span>';
 
             try {
@@ -3086,7 +3173,6 @@
                     const imgData = canvas.toDataURL('image/jpeg', 0.96);
                     pdf.addImage(imgData, 'JPEG', margin, margin, maxW, totalRenderH);
                 } else {
-                    // Clean multi-page A4 slicing so tall records never distort or squish
                     const pxPerMm = canvas.width / maxW;
                     const slicePxH = Math.floor(maxH * pxPerMm);
                     let yOffsetPx = 0;
@@ -3117,9 +3203,15 @@
                 if (el('pdfDirectLink')) el('pdfDirectLink').href = lastPdfBlobUrl;
                 if (el('pdfFallbackBox')) el('pdfFallbackBox').classList.remove('hidden');
 
-                pdf.save(filename);
-                showToast('Portrait A4 PDF ready');
+                if (pdfWin && !pdfWin.closed) {
+                    pdfWin.location.href = lastPdfBlobUrl;
+                    showToast('PDF opened in new page');
+                } else {
+                    pdf.save(filename);
+                    showToast('Portrait A4 PDF ready — tap Open / Share PDF below');
+                }
             } catch (err) {
+                if (pdfWin && !pdfWin.closed) pdfWin.close();
                 showToast('Triggered native browser PDF print');
                 setTimeout(() => window.print(), 250);
             } finally {
@@ -3250,11 +3342,20 @@
             const idx = btn.hasAttribute('data-idx') ? Number(btn.getAttribute('data-idx')) : -1;
 
             switch (action) {
-                case 'toggle-theme':
-                    toggleThemeMode();
-                    break;
                 case 'toggle-portrait-preview':
                     setPortraitPreviewMode(!document.body.classList.contains('portrait-preview-open'));
+                    break;
+                case 'select-special-tab':
+                    ui.activeSpecialTab = val || 'bls';
+                    updateSpecialTabUI();
+                    break;
+                case 'set-drip-vol':
+                    ui.dripVolume = Number(val) || 500;
+                    renderDripRateTable();
+                    break;
+                case 'set-drip-factor':
+                    ui.dripFactor = Number(val) || 20;
+                    renderDripRateTable();
                     break;
                 case 'set-part-tab':
                     setPortraitPreviewMode(false);
@@ -4306,7 +4407,9 @@
             initThemeMode();
             hydrateFromStorage();
             applyStateToInputs();
-        setActivePartTab(ui.activePartTab, false);
+            setActivePartTab(ui.activePartTab, false);
+            updateSpecialTabUI();
+            renderDripRateTable();
             syncDrawersUI();
             updateAvpuUI();
             updateAirwayUI();
