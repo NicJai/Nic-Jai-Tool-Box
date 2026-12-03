@@ -621,7 +621,11 @@
             if (h > 0) {
                 document.documentElement.style.setProperty('--app-vh', h + 'px');
             }
+            if (window.scrollY !== 0 || window.scrollX !== 0) {
+                window.scrollTo(0, 0);
+            }
         }
+        syncAppViewportHeight();
 
         function setPortraitPreviewMode(open) {
             const isOpen = Boolean(open);
@@ -4443,6 +4447,7 @@
             window.addEventListener('orientationchange', () => setTimeout(syncAppViewportHeight, 120));
             if (window.visualViewport) {
                 window.visualViewport.addEventListener('resize', syncAppViewportHeight);
+                window.visualViewport.addEventListener('scroll', syncAppViewportHeight);
             }
             hydrateFromStorage();
             applyStateToInputs();
