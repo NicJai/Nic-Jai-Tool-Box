@@ -3218,6 +3218,32 @@
             color: #c7d2fe;
         }
 
+        .side-tab-special.active {
+            background: linear-gradient(180deg, rgba(220, 38, 38, 0.3) 0%, rgba(185, 28, 28, 0.4) 100%);
+            border-color: #f87171;
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(220, 38, 38, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .side-tab-special.active .side-tab-code {
+            color: #fca5a5;
+        }
+
+        .part-sub-divider {
+            margin: 14px 0 12px 0;
+            padding-top: 12px;
+            border-top: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .part-sub-heading {
+            margin: 0 0 10px 0;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #38bdf8;
+        }
+
         .inputs-column {
             flex: 1;
             min-width: 0;
@@ -3420,6 +3446,25 @@
 
         html.day-mode .side-tab-all.active .side-tab-code {
             color: #3730a3;
+        }
+
+        html.day-mode .side-tab-special.active {
+            background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+            border-color: #dc2626;
+            color: #7f1d1d;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+        }
+
+        html.day-mode .side-tab-special.active .side-tab-code {
+            color: #b91c1c;
+        }
+
+        html.day-mode .part-sub-divider {
+            border-top-color: #e2e8f0;
+        }
+
+        html.day-mode .part-sub-heading {
+            color: #0369a1;
         }
 
         /* Day Mode Panel Cards & Form Controls */
@@ -4191,27 +4236,27 @@
                     <button type="button" role="tab" id="sideTabPart1" data-action="set-part-tab" data-val="part1" class="side-tab-btn active" aria-selected="true">
                         <span class="side-tab-dot" id="tabDotPart1"></span>
                         <span class="side-tab-code">P1</span>
-                        <span class="side-tab-name">Callout</span>
-                    </button>
-                    <button type="button" role="tab" id="sideTabPart2" data-action="set-part-tab" data-val="part2" class="side-tab-btn" aria-selected="false">
-                        <span class="side-tab-dot" id="tabDotPart2"></span>
-                        <span class="side-tab-code">P2</span>
                         <span class="side-tab-name">Case</span>
                     </button>
                     <button type="button" role="tab" id="sideTabPart3" data-action="set-part-tab" data-val="part3" class="side-tab-btn" aria-selected="false">
                         <span class="side-tab-dot" id="tabDotPart3"></span>
-                        <span class="side-tab-code">P3</span>
+                        <span class="side-tab-code">P2</span>
                         <span class="side-tab-name">Vitals</span>
                     </button>
                     <button type="button" role="tab" id="sideTabPart4" data-action="set-part-tab" data-val="part4" class="side-tab-btn" aria-selected="false">
                         <span class="side-tab-dot" id="tabDotPart4"></span>
-                        <span class="side-tab-code">P4</span>
+                        <span class="side-tab-code">P3</span>
                         <span class="side-tab-name">Interv.</span>
                     </button>
                     <button type="button" role="tab" id="sideTabPart5" data-action="set-part-tab" data-val="part5" class="side-tab-btn" aria-selected="false">
                         <span class="side-tab-dot" id="tabDotPart5"></span>
-                        <span class="side-tab-code">P5</span>
+                        <span class="side-tab-code">P4</span>
                         <span class="side-tab-name">Handover</span>
+                    </button>
+                    <button type="button" role="tab" id="sideTabSpecial" data-action="set-part-tab" data-val="special" class="side-tab-btn side-tab-special" aria-selected="false" title="Special Procedure: BLS Arrest Mode">
+                        <span class="side-tab-dot" id="tabDotSpecial"></span>
+                        <span class="side-tab-code">SP</span>
+                        <span class="side-tab-name">Special</span>
                     </button>
                     <div class="side-tab-sep"></div>
                     <button type="button" role="tab" id="sideTabAll" data-action="set-part-tab" data-val="all" class="side-tab-btn side-tab-all" aria-selected="false" title="Show all parts">
@@ -4220,10 +4265,10 @@
                     </button>
                 </nav>
                 <div id="inputsColumn" class="inputs-column">
-                <!-- PART 1: CALLOUT DETAILS -->
+                <!-- PART 1: CALLOUT & CASE DETAILS (Combined) -->
                 <section id="part1Section" class="panel-card jump-target">
                     <div class="panel-header-inline">
-                        <h2 class="panel-title">Part 1: Callout Details</h2>
+                        <h2 class="panel-title">Part 1: Callout &amp; Case Details</h2>
                         <div class="mission-inline-group">
                             <button type="button" id="btnCasevac" data-action="set-mission" data-val="CASEVAC" class="mission-pill-btn active-casevac">CASEVAC</button>
                             <button type="button" id="btnSar" data-action="set-mission" data-val="SAR" class="mission-pill-btn">SAR</button>
@@ -4256,7 +4301,7 @@
                         </div>
                     </div>
 
-                    <div style="margin-bottom: 10px;">
+                    <div style="margin-bottom: 4px;">
                         <label id="locationLabel" class="field-label">Call-out Location</label>
                         <div id="casevacPresets" class="preset-row">
                             <button type="button" data-action="set-location" data-val="HK01" class="preset-btn">HK01</button>
@@ -4273,7 +4318,97 @@
                         </div>
                     </div>
 
-                    <div class="grid-2">
+                    <div class="part-sub-divider">
+                        <h3 class="part-sub-heading">Case Details</h3>
+
+                        <div class="grid-case-top">
+                            <div>
+                                <label class="field-label">Sex</label>
+                                <div class="grid-2">
+                                    <button type="button" id="btnSexMale" data-action="set-sex" data-val="Male" class="choice-btn">Male</button>
+                                    <button type="button" id="btnSexFemale" data-action="set-sex" data-val="Female" class="choice-btn">Female</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="patientAge" class="field-label">Age</label>
+                                <input type="text" readonly="" inputmode="none" id="patientAge" data-meta-input="true" placeholder="—" maxlength="3" data-action="open-wheel" data-val="patientAge" class="digits-only vital-num-input wheel-input">
+                            </div>
+                            <div class="grid-case-complaint-span">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                    <label for="allergyStatus" class="field-label" style="margin-bottom: 0;">Allergy Status</label>
+                                    <div style="display: inline-flex; gap: 5px;">
+                                        <button type="button" data-action="set-allergy-preset" data-val="NKDA" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">NKDA</button>
+                                        <button type="button" data-action="set-allergy-preset" data-val="Unknown" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">Unknown</button>
+                                    </div>
+                                </div>
+                                <input type="text" id="allergyStatus" data-meta-input="true" placeholder="e.g. NKDA / Penicillin / Seafood" class="text-input">
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                <label for="chiefComplaint" class="field-label" style="margin-bottom: 0;">Chief Complaint / MOI</label>
+                                <button type="button" id="btnToggleMoiQuick" data-action="toggle-moi-quick" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">⚡ Quick MOI</button>
+                            </div>
+                            <input type="text" id="chiefComplaint" data-meta-input="true" placeholder="e.g. Fall from height / Chest pain" class="text-input">
+
+                            <div id="moiQuickContainer" class="quick-builder-box hidden">
+                                <div id="moiSystemGrid" class="sys-cat-grid"></div>
+                                <div id="moiConditionDrawer" class="sub-chip-drawer hidden">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                        <span id="moiSelectedCatTitle" style="font-size: 0.7rem; font-weight: 800; color: #67e8f9;">—</span>
+                                        <button type="button" data-action="close-moi-cat" class="mini-chip-btn" style="padding: 2px 6px;">✕</button>
+                                    </div>
+                                    <div id="moiConditionChips" class="mini-chip-row" style="margin-bottom: 0;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                <label for="caseSummary" class="field-label" style="margin-bottom: 0;">Brief Clinical Summary</label>
+                                <button type="button" id="btnToggleSample" data-action="toggle-sample-builder" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">📋 PMH Quick Taps</button>
+                            </div>
+                            <input type="text" id="caseSummary" data-meta-input="true" placeholder="Brief history, scene findings, or SAMPLE notes..." class="text-input">
+
+                            <div id="sampleBuilderDrawer" class="quick-builder-box hidden">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <span style="font-size: 0.7rem; font-weight: 800; color: #94a3b8;">Tap Past Medical History (PMH) options:</span>
+                                    <button type="button" data-action="clear-sample" class="drawer-clear-btn" style="padding: 2px 8px; font-size: 0.68rem;">Clear PMH</button>
+                                </div>
+                                <div class="sample-row">
+                                    <span class="sample-lbl">P — Past Medical History</span>
+                                    <div class="mini-chip-row" id="sampleChipsP">
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Nil significant PMH" class="mini-chip-btn">Nil significant PMH</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="HTN" class="mini-chip-btn">HTN</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="DM" class="mini-chip-btn">DM</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="IHD" class="mini-chip-btn">IHD</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="MI" class="mini-chip-btn">MI</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Asthma" class="mini-chip-btn">Asthma</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="COPD" class="mini-chip-btn">COPD</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="CVA" class="mini-chip-btn">CVA</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Epilepsy" class="mini-chip-btn">Epilepsy</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="AF" class="mini-chip-btn">AF</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Renal disease" class="mini-chip-btn">Renal disease</button>
+                                        <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Cancer" class="mini-chip-btn">Cancer</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PART 2: VITAL SIGNS INPUT -->
+                <section id="part3Section" class="panel-card jump-target">
+                    <div class="panel-header-inline">
+                        <h2 class="panel-title">Part 2: Vital Signs Input</h2>
+                    </div>
+
+                    <div id="pediRefBanner" class="pedi-ref-banner hidden">
+                        <span id="pediRefText">👶 Pediatric Mode</span>
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom: 12px;">
                         <div>
                             <label for="patientContactTime" class="field-label">Patient Contact Time</label>
                             <div class="inline-time-box">
@@ -4288,110 +4423,6 @@
                                 <button type="button" data-action="stamp-time" data-val="patientOnboardTime" class="inline-now-btn">Now</button>
                             </div>
                         </div>
-                    </div>
-                </section>
-
-                <!-- PART 2: CASE DETAILS -->
-                <section id="part2Section" class="panel-card jump-target">
-                    <div class="panel-header-inline">
-                        <h2 class="panel-title">Part 2: Case Details</h2>
-                    </div>
-
-                    <div class="grid-case-top">
-                        <div>
-                            <label class="field-label">Sex</label>
-                            <div class="grid-2">
-                                <button type="button" id="btnSexMale" data-action="set-sex" data-val="Male" class="choice-btn">Male</button>
-                                <button type="button" id="btnSexFemale" data-action="set-sex" data-val="Female" class="choice-btn">Female</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="patientAge" class="field-label">Age</label>
-                            <input type="text" readonly="" inputmode="none" id="patientAge" data-meta-input="true" placeholder="—" maxlength="3" data-action="open-wheel" data-val="patientAge" class="digits-only vital-num-input wheel-input">
-                        </div>
-                        <div class="grid-case-complaint-span">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                                <label for="allergyStatus" class="field-label" style="margin-bottom: 0;">Allergy Status</label>
-                                <div style="display: inline-flex; gap: 5px;">
-                                    <button type="button" data-action="set-allergy-preset" data-val="NKDA" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">NKDA</button>
-                                    <button type="button" data-action="set-allergy-preset" data-val="Unknown" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">Unknown</button>
-                                </div>
-                            </div>
-                            <input type="text" id="allergyStatus" data-meta-input="true" placeholder="e.g. NKDA / Penicillin / Seafood" class="text-input">
-                        </div>
-                    </div>
-
-                    <div style="margin-bottom: 10px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                            <label for="chiefComplaint" class="field-label" style="margin-bottom: 0;">Chief Complaint / MOI</label>
-                            <button type="button" id="btnToggleMoiQuick" data-action="toggle-moi-quick" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">⚡ Quick MOI</button>
-                        </div>
-                        <input type="text" id="chiefComplaint" data-meta-input="true" placeholder="e.g. Fall from height / Chest pain" class="text-input">
-
-                        <div id="moiQuickContainer" class="quick-builder-box hidden">
-                            <div id="moiSystemGrid" class="sys-cat-grid"></div>
-                            <div id="moiConditionDrawer" class="sub-chip-drawer hidden">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                                    <span id="moiSelectedCatTitle" style="font-size: 0.7rem; font-weight: 800; color: #67e8f9;">—</span>
-                                    <button type="button" data-action="close-moi-cat" class="mini-chip-btn" style="padding: 2px 6px;">✕</button>
-                                </div>
-                                <div id="moiConditionChips" class="mini-chip-row" style="margin-bottom: 0;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
-                            <label for="caseSummary" class="field-label" style="margin-bottom: 0;">Brief Clinical Summary</label>
-                            <button type="button" id="btnToggleSample" data-action="toggle-sample-builder" class="preset-btn" style="padding: 2px 8px; font-size: 0.68rem;">📋 PMH Quick Taps</button>
-                        </div>
-                        <input type="text" id="caseSummary" data-meta-input="true" placeholder="Brief history, scene findings, or SAMPLE notes..." class="text-input">
-
-                        <div id="sampleBuilderDrawer" class="quick-builder-box hidden">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <span style="font-size: 0.7rem; font-weight: 800; color: #94a3b8;">Tap Past Medical History (PMH) options:</span>
-                                <button type="button" data-action="clear-sample" class="drawer-clear-btn" style="padding: 2px 8px; font-size: 0.68rem;">Clear PMH</button>
-                            </div>
-                            <div class="sample-row">
-                                <span class="sample-lbl">P — Past Medical History</span>
-                                <div class="mini-chip-row" id="sampleChipsP">
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Nil significant PMH" class="mini-chip-btn">Nil significant PMH</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="HTN" class="mini-chip-btn">HTN</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="DM" class="mini-chip-btn">DM</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="IHD" class="mini-chip-btn">IHD</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="MI" class="mini-chip-btn">MI</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Asthma" class="mini-chip-btn">Asthma</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="COPD" class="mini-chip-btn">COPD</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="CVA" class="mini-chip-btn">CVA</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Epilepsy" class="mini-chip-btn">Epilepsy</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="AF" class="mini-chip-btn">AF</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Renal disease" class="mini-chip-btn">Renal disease</button>
-                                    <button type="button" data-action="toggle-sample-chip" data-part="P" data-val="Cancer" class="mini-chip-btn">Cancer</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- PART 3: VITAL SIGNS INPUT -->
-                <section id="part3Section" class="panel-card jump-target">
-                    <div class="panel-header-inline">
-                        <h2 class="panel-title">Part 3: Vital Signs Input</h2>
-                        <button type="button" id="btnToggleBls" data-action="toggle-bls" class="bls-toggle-btn">
-                            <span>🚨 BLS</span>
-                        </button>
-                    </div>
-
-                    <div id="pediRefBanner" class="pedi-ref-banner hidden">
-                        <span id="pediRefText">👶 Pediatric Mode</span>
-                    </div>
-
-                    <div id="blsDrawerBody" class="bls-drawer-box hidden">
-                        <div class="arrest-mode-root" id="arrest-mode-root" aria-label="Arrest Mode cardiac arrest logger"></div>
-
-                        <button type="button" data-action="toggle-bls" class="collapse-section-btn" style="margin-top: 8px;">
-                            <span>▲ Collapse Arrest Mode</span>
-                        </button>
                     </div>
 
                     <div id="postRoscVitalsAnchor" data-arrest-rosc-target="" tabindex="-1" style="outline:none;"></div>
@@ -4612,10 +4643,10 @@
                     </div>
                 </section>
 
-                <!-- PART 4: INTERVENTIONS -->
+                <!-- PART 3: INTERVENTIONS -->
                 <section id="part4Section" class="panel-card jump-target">
                     <div class="panel-header-inline">
-                        <h2 class="panel-title">Part 4: Interventions</h2>
+                        <h2 class="panel-title">Part 3: Interventions</h2>
                     </div>
 
                     <div class="part4-cat-grid">
@@ -5126,10 +5157,10 @@
                     </div>
                 </section>
 
-                <!-- PART 5: PATIENT HANDOVER -->
+                <!-- PART 4: PATIENT HANDOVER -->
                 <section id="handoverSection" class="panel-card jump-target">
                     <div class="panel-header-inline">
-                        <h2 class="panel-title">Part 5: Patient Handover</h2>
+                        <h2 class="panel-title">Part 4: Patient Handover</h2>
                         <button type="button" data-action="open-atmist" class="atmist-btn">
                             <span>📋 ATMIST Handover</span>
                         </button>
@@ -5164,6 +5195,14 @@
                             </div>
                         </div>
                     </div>
+                </section>
+
+                <!-- SPECIAL PROCEDURE: BLS ARREST MODE -->
+                <section id="specialSection" class="panel-card jump-target">
+                    <div class="panel-header-inline">
+                        <h2 class="panel-title">Special Procedure: BLS Arrest Mode</h2>
+                    </div>
+                    <div class="arrest-mode-root" id="arrest-mode-root" aria-label="Arrest Mode cardiac arrest logger"></div>
                 </section>
                 </div>
             </div>
@@ -5823,14 +5862,14 @@
 
         const PART_TAB_MAP = {
             part1: { btnId: 'sideTabPart1', secId: 'part1Section' },
-            part2: { btnId: 'sideTabPart2', secId: 'part2Section' },
             part3: { btnId: 'sideTabPart3', secId: 'part3Section' },
             part4: { btnId: 'sideTabPart4', secId: 'part4Section' },
-            part5: { btnId: 'sideTabPart5', secId: 'handoverSection' }
+            part5: { btnId: 'sideTabPart5', secId: 'handoverSection' },
+            special: { btnId: 'sideTabSpecial', secId: 'specialSection' }
         };
 
         function setActivePartTab(tabKey, scrollToSection) {
-            const valid = ['part1', 'part2', 'part3', 'part4', 'part5', 'all'].includes(tabKey) ? tabKey : 'part1';
+            const valid = ['part1', 'part3', 'part4', 'part5', 'special', 'all'].includes(tabKey) ? tabKey : 'part1';
             ui.activePartTab = valid;
             const showAll = valid === 'all';
 
@@ -5868,24 +5907,18 @@
 
         function updateSideTabIndicators() {
             const d1 = el('tabDotPart1');
-            const d2 = el('tabDotPart2');
             const d3 = el('tabDotPart3');
             const d4 = el('tabDotPart4');
             const d5 = el('tabDotPart5');
+            const dSp = el('tabDotSpecial');
 
             if (d1) {
-                const has1 = Boolean(state.calloutTime || state.calloutLocation || state.patientContactTime || state.patientOnboardTime);
+                const has1 = Boolean(state.calloutTime || state.calloutLocation || state.patientSex || state.patientAge || state.allergyStatus || state.chiefComplaint || state.caseSummary);
                 d1.className = 'side-tab-dot' + (has1 ? ' filled' : '');
             }
-            if (d2) {
-                const has2 = Boolean(state.patientSex || state.patientAge || state.allergyStatus || state.chiefComplaint || state.caseSummary);
-                d2.className = 'side-tab-dot' + (has2 ? ' filled' : '');
-            }
             if (d3) {
-                const rep = (window.ArrestMode && typeof window.ArrestMode.getReport === 'function') ? window.ArrestMode.getReport() : null;
-                const hasBls = Boolean(state.blsOpen || (rep && Array.isArray(rep.events) && rep.events.length > 0));
-                const hasVitals = state.rowsData.length > 0;
-                d3.className = 'side-tab-dot' + (hasBls ? ' bls-alert' : (hasVitals ? ' filled' : ''));
+                const hasVitals = state.rowsData.length > 0 || Boolean(state.patientContactTime || state.patientOnboardTime);
+                d3.className = 'side-tab-dot' + (hasVitals ? ' filled' : '');
             }
             if (d4) {
                 const has4 = (state.assessmentItems.length + state.injuryItems.length + state.traumaItems.length + state.drugItems.length) > 0;
@@ -5894,6 +5927,11 @@
             if (d5) {
                 const has5 = Boolean(state.patientHandoverTime || state.handoverParty);
                 d5.className = 'side-tab-dot' + (has5 ? ' filled' : '');
+            }
+            if (dSp) {
+                const rep = (window.ArrestMode && typeof window.ArrestMode.getReport === 'function') ? window.ArrestMode.getReport() : null;
+                const hasBls = Boolean(rep && Array.isArray(rep.events) && rep.events.length > 0);
+                dSp.className = 'side-tab-dot' + (hasBls ? ' bls-alert' : '');
             }
         }
 
@@ -6166,8 +6204,10 @@
         }
 
         function updateBlsPanelUI() {
-            el('btnToggleBls').className = state.blsOpen ? 'bls-toggle-btn active-bls' : 'bls-toggle-btn';
-            el('blsDrawerBody').classList.toggle('hidden', !state.blsOpen);
+            const btn = el('btnToggleBls');
+            const body = el('blsDrawerBody');
+            if (btn) btn.className = state.blsOpen ? 'bls-toggle-btn active-bls' : 'bls-toggle-btn';
+            if (body) body.classList.toggle('hidden', !state.blsOpen);
         }
 
         
@@ -7749,7 +7789,7 @@
                 : null;
             const events = rep && Array.isArray(rep.events) ? rep.events : [];
 
-            if (!state.blsOpen && events.length === 0) {
+            if (events.length === 0) {
                 sec.classList.add('hidden');
                 if (sumGrid) { sumGrid.classList.add('hidden'); sumGrid.innerHTML = ''; }
                 tbody.innerHTML = '';
@@ -9488,6 +9528,15 @@
         }
 
         window._gfsOnArrestModeChange = function() { flushReportRender(); };
+        window._gfsOnRosc = function() {
+            setActivePartTab('part3', false);
+            const anchor = el('postRoscVitalsAnchor') || el('part3Section');
+            if (anchor) {
+                try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { anchor.scrollIntoView(); }
+                if (anchor.focus) { try { anchor.focus({ preventScroll: true }); } catch (e2) {} }
+            }
+            return true;
+        };
 
         /* 14. BOOTSTRAP */
         document.addEventListener('DOMContentLoaded', () => {
@@ -9532,6 +9581,12 @@ window.ArrestModeConfig = {
     if (typeof window._gfsOnArrestModeChange === 'function') {
       window._gfsOnArrestModeChange();
     }
+  },
+  onROSC: function () {
+    if (typeof window._gfsOnRosc === 'function') {
+      return window._gfsOnRosc();
+    }
+    return false;
   }
 };
 </script>
@@ -10771,7 +10826,7 @@ window.ArrestModeConfig = {
 
     '<section class="am-panel am-fallback" data-ref="fallback" hidden>',
     '  <h3>Post-ROSC vital signs</h3>',
-    '  <p class="am-hint">Record post-ROSC vital signs below or in Part 3.</p>',
+    '  <p class="am-hint">Record post-ROSC vital signs below or in Part 2 (Vital Signs).</p>',
     '  <div class="am-fields">',
     '    <label>HR (bpm)<input type="text" inputmode="numeric" data-vit="HR" data-unit=" bpm" autocomplete="off"></label>',
     '    <label>RR (/min)<input type="text" inputmode="numeric" data-vit="RR" data-unit="/min" autocomplete="off"></label>',
