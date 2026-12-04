@@ -14,9 +14,9 @@
     Medical Training Console (Offline-First Single File — iPad Optimized)
     - Strictly based on Government Flying Service (GFS) Form No. OM165.
     - High-Contrast Daylight Palette for glare-free iPad readability.
-    - Left Pane: Always-readable Live Vitals + Simplified Sequential GFS OM165 Buttons.
-    - Right Pane: Extra-Large Point-Form Student Response -> Time-Critical Action (below readout)
-      -> Complete Training -> Chronological Time Log (Categorized Outcomes + Stay Duration) -> GFS OM165 Rubric.
+    - Left Pane: Live Vitals + Sequential GFS OM165 Buttons + Critical Error Flags.
+    - Right Pane: Quick Student Response (Read Out / Rationale) -> Time-Critical TX -> Complete Training
+      -> Time Log & Learning Objectives -> GFS OM165 Rubric.
     - Export PDF: 2-Page Print Layout (Front Page = GFS OM165 Rubric, Back Page = Time Log).
   -->
   <style>
@@ -85,6 +85,21 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: auto;
+        overflow: visible;
+      }
+    }
+
     button, input, select, textarea {
       font-family: inherit;
       color: inherit;
@@ -125,6 +140,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
+      flex-shrink: 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -260,7 +276,8 @@
     .split-workspace {
       display: grid;
       grid-template-columns: minmax(350px, 43%) minmax(420px, 57%);
-      height: calc(100vh - 66px);
+      flex: 1;
+      min-height: 0;
       width: 100%;
       overflow: hidden;
     }
@@ -268,6 +285,7 @@
     @media (max-width: 900px) {
       .split-workspace {
         grid-template-columns: 1fr;
+        flex: none;
         height: auto;
         overflow: visible;
       }
@@ -701,59 +719,70 @@
       margin-top: 2px;
     }
 
-    .ds-preview-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: var(--amber-bg);
-      border: 1.5px solid var(--amber-border);
-      color: var(--amber-bright);
-      font-size: 11.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
     .ds-readout {
       background: var(--bg-panel);
       border: 1.5px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 18px 20px;
+      padding: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+    }
+
+    .ds-say-half {
+      padding: 16px 18px;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .ds-readout-lbl {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-dim);
+      color: var(--cyan-bright);
     }
 
     .ds-readout-list {
       margin: 0;
-      padding-left: 28px;
+      padding-left: 26px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-size: clamp(24px, 2.6vw, 32px);
+      gap: 8px;
+      font-size: clamp(22px, 2.5vw, 30px);
       font-weight: 800;
       color: var(--text-primary);
-      line-height: 1.38;
+      line-height: 1.35;
     }
 
     .ds-readout-list li::marker {
       color: var(--cyan-bright);
     }
 
-    .ds-readout-detail {
-      font-size: 16px;
+    .ds-rationale-half {
+      padding: 12px 18px;
+      background: #f1f5f9;
+      border-top: 1.5px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ds-rationale-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .ds-rationale-text {
+      font-size: 14.5px;
+      font-weight: 600;
       color: var(--text-secondary);
-      line-height: 1.55;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border-mid);
+      line-height: 1.45;
     }
 
     /* Time-Critical Action Box Placed Below Quick Student Response */
@@ -922,36 +951,56 @@
       padding-left: 4px;
     }
 
-    /* Critical Errors / Contraindication Flags Card */
-    .critical-errors-card {
-      border-color: var(--red-border);
+    /* Left-Pane Docked Contraindications & Critical Error Flags */
+    .left-errors-dock {
+      flex-shrink: 0;
       background: #fffafa;
-      gap: 8px;
-      padding: 12px 14px;
+      border-top: 2px solid var(--red-border);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    .critical-errors-card .panel-title {
+    .left-errors-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .left-errors-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--red-bright);
+    }
+
+    .left-errors-count {
+      font-size: 10.5px;
+      font-weight: 800;
       color: var(--red-bright);
     }
 
     .error-chip-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 5px;
     }
 
     .error-chip {
-      min-height: 38px;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
+      min-height: 32px;
+      padding: 4px 9px;
+      border-radius: 7px;
       background: #ffffff;
       border: 1.5px solid var(--red-border);
       color: var(--red-bright);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       text-align: left;
     }
 
@@ -979,7 +1028,7 @@
       min-width: 150px;
     }
 
-    /* Expected Findings & Learning Outcomes Summary inside Time Log */
+    /* Coherent Learning Objectives (Assessment -> Expected Intervention) */
     .outcomes-box {
       display: flex;
       flex-direction: column;
@@ -991,9 +1040,9 @@
     }
 
     .outcomes-banner {
-      padding: 10px 13px;
+      padding: 9px 12px;
       border-radius: var(--radius-sm);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1014,45 +1063,17 @@
       color: var(--amber-bright);
     }
 
-    .outcomes-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .outcome-group-block {
+    .outcomes-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-top: 2px;
-    }
-
-    .outcome-group-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--cyan-bright);
-      padding: 4px 6px;
-      background: #ffffff;
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-    }
-
-    @media (max-width: 680px) {
-      .outcomes-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .outcome-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding: 8px 10px;
       border-radius: 8px;
       background: #ffffff;
@@ -1074,11 +1095,50 @@
       background: #fffafa;
     }
 
-    .outcome-label {
+    .outcome-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .outcome-phase {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--cyan-bg);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan-bright);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .outcome-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 200px;
+      line-height: 1.35;
+    }
+
+    .outcome-assess {
       font-weight: 700;
       color: var(--text-primary);
-      line-height: 1.3;
-      flex: 1;
+    }
+
+    .outcome-expect {
+      font-weight: 800;
+      color: var(--emerald-bright);
+    }
+
+    .outcome-row.missed .outcome-expect {
+      color: var(--red-bright);
     }
 
     .outcome-pill {
@@ -1300,63 +1360,8 @@
     }
 
     /* =========================================================================
-       8. MODAL & TOAST
+       8. TOAST
        ========================================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
-      background: #ffffff;
-      border: 1.5px solid var(--border-mid);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-head {
-      padding: 13px 16px;
-      border-bottom: 1.5px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-body {
-      padding: 14px 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .json-editor {
-      width: 100%;
-      min-height: 240px;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-panel);
-      border: 1.5px solid var(--border-mid);
-      color: var(--text-primary);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      resize: vertical;
-    }
 
     .toast {
       position: fixed;
@@ -1397,6 +1402,7 @@
       }
 
       html, body {
+        display: block !important;
         background: #ffffff !important;
         color: #000000 !important;
         height: auto !important;
@@ -1406,7 +1412,6 @@
 
       .command-bar,
       .split-workspace,
-      .modal-backdrop,
       .toast {
         display: none !important;
       }
@@ -1554,7 +1559,6 @@
         <button type="button" id="btnTimerReset" class="btn">Reset</button>
       </div>
 
-      <button type="button" id="btnJsonModal" class="btn">Scenario JSON</button>
       <button type="button" id="btnExport" class="btn export">Export PDF</button>
     </div>
   </header>
@@ -1563,8 +1567,8 @@
        TWO-SIDED SPLIT WORKSPACE
        ======================================================================= -->
   <div class="split-workspace">
-    <!-- LEFT HAND SIDE: LIVE VITALS + SIMPLIFIED SEQUENTIAL GFS OM165 BUTTONS -->
-    <aside class="left-pane" aria-label="Live Vitals and Sequential Assessment Buttons">
+    <!-- LEFT HAND SIDE: LIVE VITALS + SEQUENTIAL BUTTONS + CRITICAL ERROR FLAGS -->
+    <aside class="left-pane" aria-label="Live Vitals, Sequential Assessment Buttons and Critical Error Flags">
       <div class="vitals-dock">
         <div class="vitals-dock-header">
           <span id="physStageBadge" class="stage-label">Initial · Compensated Shock</span>
@@ -1581,27 +1585,25 @@
       </div>
 
       <div id="leftFlowScroll" class="flow-scroll"></div>
+      <section id="criticalErrorsCard" class="left-errors-dock" style="display: none;" aria-label="Contraindications and Critical Errors"></section>
     </aside>
 
-    <!-- RIGHT HAND SIDE: SELECTED ITEM DETAILS -> CRITICAL ERRORS -> COMPLETE BUTTON -> END TIME LOG & RUBRIC -->
-    <main id="rightPane" class="right-pane" aria-label="Assessment Details, Time Log and Grading Rubric">
-      <!-- 1. Selected Item Detailed Information (Extra-Large Bullet Readout First -> Time-Critical Below) -->
+    <!-- RIGHT HAND SIDE: QUICK STUDENT RESPONSE & RATIONALE -> COMPLETE -> TIME LOG & RUBRIC -->
+    <main id="rightPane" class="right-pane" aria-label="Quick Student Response, Rationale, Time Log and Grading Rubric">
+      <!-- 1. Selected Item Quick Student Response (Read Out Top / Rationale Second Half) -> Time-Critical TX -->
       <section id="detailSpotlight" class="detail-spotlight" aria-live="polite"></section>
 
-      <!-- 2. Scenario-Defined Contraindications & Critical Error Flags -->
-      <section id="criticalErrorsCard" class="panel-card critical-errors-card" style="display: none;" aria-label="Contraindications and Critical Errors"></section>
-
-      <!-- 3. Complete Training Action Bar -->
+      <!-- 2. Complete Training Action Bar -->
       <div class="complete-bar">
         <button type="button" id="btnCompleteTraining" class="btn-complete-run">
           ✓ Complete Training
         </button>
       </div>
 
-      <!-- 3. Chronological Time Log (Collapsed Until Training Completed) -->
+      <!-- 3. Chronological Time Log & Learning Objectives (Collapsed Until Training Completed) -->
       <section id="timeLogCard" class="panel-card" style="display: none;" aria-label="Chronological Time Log">
         <div class="panel-head">
-          <span class="panel-title">Chronological Time Log (Expected Outcomes, Stay Duration &amp; Interventions)</span>
+          <span class="panel-title">Time Log &amp; Learning Objectives</span>
           <span id="logCountBadge" style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">0 logged</span>
         </div>
 
@@ -1619,130 +1621,102 @@
        ======================================================================= -->
   <div id="printDocument" class="print-only-doc" aria-hidden="true"></div>
 
-  <!-- =======================================================================
-       SCENARIO JSON VIEW / IMPORT MODAL
-       ======================================================================= -->
-  <div id="jsonModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span id="jsonModalTitle" style="font-weight: 800; font-size: 15px;">Scenario JSON (View / Upload / Import)</span>
-        <button type="button" id="btnCloseJson">Close</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 13px; color: var(--text-secondary);">
-          Upload a <code>.json</code> scenario file from your device or paste scenario JSON below to load it into the console.
-        </p>
-        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display: none;" />
-        <textarea id="jsonTextarea" class="json-editor" spellcheck="false"></textarea>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="btnUploadJsonFile" class="btn active-cyan">Upload .json File</button>
-          <button type="button" id="btnDownloadJson" class="btn">Download .json</button>
-          <button type="button" id="btnCopyJson" class="btn">Copy JSON</button>
-          <button type="button" id="btnApplyJson" class="btn start">Load JSON Scenario</button>
-          <button type="button" id="btnDeleteCustomScenario" class="btn danger" style="display: none; margin-left: auto;">Delete Custom Scenario</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     /* =========================================================================
-       1. SCENARIO 4 – BLUNT TRAUMA (STRICTLY BASED ON GFS FORM OM165)
+       1. BUILT-IN TRAINING SCENARIOS (GFS FORM OM165)
        ========================================================================= */
-    const STORAGE_KEY_CUSTOM_SCENARIOS = "gfs_mtc_custom_scenarios_v1";
     const STORAGE_KEY_ACTIVE_SESSION = "gfs_mtc_active_session_v1";
 
     const SCENARIOS = [
       {
         id: "scenario-4-blunt-trauma",
         scenarioNumber: "Scenario 4",
-        title: "Scenario 4 – Blunt Trauma (Mountain Bike Trail)",
+        title: "Scenario 4 – Blunt Trauma (MTB Trail)",
         expectedOutcomes: [
           {
-            id: "eo_scene_ppe",
-            category: "Assessment",
-            text: "Scene size-up, strict PPE & utilizes 1 bystander",
-            requiredItemIds: ["scene_up"]
+            id: "eo4_scene",
+            phase: "Scene / X",
+            assessment: "Scene size-up, PPE & external bleed sweep",
+            intervention: "Utilize bystander; suspect internal bleed",
+            requiredItemIds: ["scene_up", "x_hem"]
           },
           {
-            id: "eo_shock",
-            category: "Assessment",
-            text: "Identifies early shock (HR 118, pale/cool/diaphoretic) & internal bleed",
-            requiredItemIds: ["c_circ"]
-          },
-          {
-            id: "eo_chest_abd",
-            category: "Assessment",
-            text: "Identifies L rib crepitus/reduced breath sounds & LUQ/epigastric guarding",
-            requiredItemIds: ["e_chest", "e_abdomen"]
-          },
-          {
-            id: "eo_femur",
-            category: "Assessment",
-            text: "Identifies L femur fracture & recognizes traction splint contraindication",
-            requiredItemIds: ["e_extrem"]
-          },
-          {
-            id: "eo_sample",
-            category: "Assessment",
-            text: "Gathers SAMPLE history from patient & bystander",
-            requiredItemIds: ["o_sample"]
-          },
-          {
-            id: "eo_atmist",
-            category: "Assessment",
-            text: "Reassesses post-intervention vitals & delivers structured ATMIST handover",
-            requiredItemIds: ["secondary_atmist"]
-          },
-          {
-            id: "eo_smr",
-            category: "Intervention",
-            text: "Delegates manual spinal motion restriction (SMR) to bystander",
+            id: "eo4_airway",
+            phase: "A · Airway",
+            assessment: "Check airway patency & high-force MOI",
+            intervention: "Delegate manual SMR to bystander",
             requiredItemIds: ["a_airway"],
             requiredIntIds: ["smr_bystander"]
           },
           {
-            id: "eo_o2",
-            category: "Intervention",
-            text: "Administers 15L NRB high-flow oxygen for rapid shallow breathing (SpO2 91%)",
+            id: "eo4_breathing",
+            phase: "B · Breathing",
+            assessment: "Identify RR 28, SpO2 91% & reduced L air entry",
+            intervention: "Apply 15L NRB high-flow O2",
             requiredItemIds: ["b_breathing"],
             requiredIntIds: ["o2_nrb"]
           },
           {
-            id: "eo_pelvis",
-            category: "Intervention",
-            text: "Applies pelvic binder centered at greater trochanters for pelvic instability",
+            id: "eo4_circ",
+            phase: "C · Circulation",
+            assessment: "Identify HR 118, BP 92/60 & pale/cool skin",
+            intervention: "Recognize early compensated shock",
+            requiredItemIds: ["c_circ"]
+          },
+          {
+            id: "eo4_chest_abd",
+            phase: "E · Chest/Abd",
+            assessment: "Identify L rib crepitus & LUQ guarding",
+            intervention: "Monitor evolving pneumothorax & internal bleed",
+            requiredItemIds: ["e_chest", "e_abdomen"]
+          },
+          {
+            id: "eo4_pelvis",
+            phase: "E · Pelvis",
+            assessment: "Identify pelvic pain & instability (no rocking)",
+            intervention: "Apply pelvic binder at greater trochanters",
             requiredItemIds: ["e_pelvis"],
             requiredIntIds: ["pelvic_binder"]
           },
           {
-            id: "eo_hypothermia",
-            category: "Intervention",
-            text: "Performs log-roll posterior check, maintains SMR & prevents hypothermia",
-            requiredItemIds: ["e_posterior"]
+            id: "eo4_extrem_back",
+            phase: "E · Limbs/Back",
+            assessment: "Identify L femur fracture & check posterior",
+            intervention: "Static splint (no traction), SMR log-roll & warmth",
+            requiredItemIds: ["e_extrem", "e_posterior"]
           },
           {
-            id: "eo_load_go",
-            category: "Intervention",
-            text: "Declares Load & Go and notifies Aircraft / Air Command early",
-            requiredItemIds: ["o_load_go"],
+            id: "eo4_sample_load",
+            phase: "O · Others",
+            assessment: "Gather SAMPLE & identify unstable trauma",
+            intervention: "Declare Load & Go & notify Air Command",
+            requiredItemIds: ["o_sample", "o_load_go"],
             requiredIntIds: ["load_go_notify"]
           },
           {
-            id: "eo_airway_loc",
-            category: "Intervention",
-            text: "Suctions gurgling airway & maintains patency on LOC drop (GCS 9)",
+            id: "eo4_airway_loc",
+            phase: "Reassess · A",
+            assessment: "Recognize GCS 9 drop & gurgling airway",
+            intervention: "Suction airway & place OPA/NPA",
             requiredItemIds: ["reassess_airway"],
             requiredIntIds: ["airway_suction"]
           },
           {
-            id: "eo_tension",
-            category: "Intervention",
-            text: "Performs left needle decompression & BVM ventilation for tension pneumothorax",
+            id: "eo4_tension",
+            phase: "Reassess · B",
+            assessment: "Recognize SpO2 85% & absent L breath sounds",
+            intervention: "Left needle decompression & BVM",
             requiredItemIds: ["reassess_tension"],
             requiredIntIds: ["needle_decomp"]
+          },
+          {
+            id: "eo4_atmist",
+            phase: "Handover",
+            assessment: "Reassess post-intervention vitals",
+            intervention: "Deliver structured ATMIST handover",
+            requiredItemIds: ["secondary_atmist"]
           }
         ],
         vitals: {
@@ -1751,39 +1725,39 @@
             stageClass: "",
             bp: "92/60 mmHg",
             bpClass: "c-amber",
-            hr: "118/min (weak radial)",
+            hr: "118 (weak radial)",
             hrClass: "c-amber",
-            rr: "28/min (rapid/shallow)",
+            rr: "28 (shallow)",
             rrClass: "c-amber",
-            spo2: "91% (Room Air)",
+            spo2: "91% (RA)",
             spo2Class: "c-amber",
-            gcs: "GCS 15 [4/5/6] · Alert/dizzy",
+            gcs: "15 [4/5/6] · Dizzy",
             gcsClass: "c-emerald",
             hstix: "4.7 mmol/L",
             hstixClass: "c-emerald",
-            skin: "Pale, cool, diaphoretic",
+            skin: "Pale, cool, clammy",
             skinClass: "c-amber",
             extra: "EtCO2 34 mmHg (square)",
             extraClass: ""
           },
           deteriorated: {
-            stageText: "Deteriorated · Evolving Tension Pneumo",
+            stageText: "Deteriorated · Tension Pneumo",
             stageClass: "crit",
             bp: "84/56 mmHg",
             bpClass: "c-red",
-            hr: "132/min (weak radial)",
+            hr: "132 (weak radial)",
             hrClass: "c-red",
-            rr: "32/min (shallow/labored)",
+            rr: "32 (labored)",
             rrClass: "c-red",
-            spo2: "85% (despite O2)",
+            spo2: "85% (on O2)",
             spo2Class: "c-red",
-            gcs: "GCS 9 [2/2/5] · Pain only",
+            gcs: "9 [2/2/5] · Pain only",
             gcsClass: "c-red",
             hstix: "4.7 mmol/L",
             hstixClass: "c-emerald",
-            skin: "Pale, cool, diaphoretic",
+            skin: "Pale, cool, clammy",
             skinClass: "c-red",
-            extra: "Airway gurgling · L breath sounds absent",
+            extra: "Gurgling · L breath sounds absent",
             extraClass: "c-red"
           },
           afterInterventions: {
@@ -1799,15 +1773,15 @@
                 stageClass: "treated",
                 bp: "84/56 mmHg",
                 bpClass: "c-amber",
-                hr: "124/min (weak radial)",
+                hr: "124 (weak radial)",
                 hrClass: "c-amber",
-                rr: "28/min (BVM/NRB)",
+                rr: "28 (BVM/NRB)",
                 rrClass: "c-amber",
                 spo2: "93% (post-decomp)",
                 spo2Class: "c-emerald",
-                gcs: "GCS 12 [4/3/5] · Improving",
+                gcs: "12 [4/3/5] · Improving",
                 gcsClass: "c-amber",
-                skin: "Pale, cool, diaphoretic",
+                skin: "Pale, cool, clammy",
                 skinClass: "c-amber",
                 extra: "EtCO2 34 mmHg (square)",
                 extraClass: "c-emerald"
@@ -1826,56 +1800,55 @@
         },
         deteriorationCue: {
           atSeconds: 240,
-          message: "04:00 Cue: Consider triggering Deteriorated stage (GCS 9 / Tension Pneumo)",
+          message: "04:00 Cue · Trigger Deteriorated (GCS 9 / Tension Pneumo)",
           skipIfInterventionsDone: ["needle_decomp"]
         },
         criticalErrors: [
           {
             id: "err_traction_splint",
-            label: "Traction Splint Applied (Contraindicated)",
+            label: "Traction Splint Used",
             detail: "Contraindicated with suspected pelvic fracture / multisystem trauma.",
             rubricId: "e_treat"
           },
           {
             id: "err_pelvis_rocked",
-            label: "Rocked / Sprung Unstable Pelvis",
+            label: "Rocked Unstable Pelvis",
             detail: "Avoid repeated pelvic rocking — worsens internal hemorrhage.",
             rubricId: "e_survey"
           },
           {
             id: "err_no_smr_logroll",
-            label: "Log-Roll Without SMR Maintained",
+            label: "Log-Roll Without SMR",
             detail: "Failed to maintain manual in-line SMR during movement.",
             rubricId: "a_open"
           }
         ],
         sequenceGroups: [
           {
-            groupTitle: "X · Catastrophic Hemorrhage",
+            groupTitle: "X · Hemorrhage",
             items: [
               {
                 id: "scene_up",
                 btnLabel: "Scene & General",
-                phaseLabel: "Scene Size-Up & General Impression",
+                phaseLabel: "Scene & General Impression",
                 title: "Scene Safety, PPE & General Impression",
                 bullets: [
-                  "Remote mountain bike trail — scene safe, 1 patient",
-                  "1 bystander available to assist if directed",
-                  "Patient supine, helmet on, left leg flexed",
-                  "States: “I feel dizzy… I can’t breathe properly.”"
+                  "Remote MTB trail — scene safe, 1 patient",
+                  "1 riding bystander available to help",
+                  "Supine, helmet on, left leg flexed",
+                  "“I feel dizzy… I can’t breathe properly.”"
                 ],
-                detail: "Standard precautions (gloves/eye protection) required. Over-the-handlebars fall onto tree root 40 minutes ago."
+                detail: "Confirm strict PPE (gloves/eye protection) and use the bystander early. Over-handlebars fall onto tree root 40 min ago."
               },
               {
                 id: "x_hem",
-                btnLabel: "X · External Bleed",
-                phaseLabel: "X — Catastrophic Hemorrhage",
+                btnLabel: "X · Bleed Sweep",
+                phaseLabel: "X · Catastrophic Hemorrhage",
                 title: "External Hemorrhage Sweep",
                 bullets: [
-                  "No external wounds, bruising, or blood visible",
-                  "Suspect occult internal hemorrhage (chest, abdomen, pelvis, femur)"
+                  "No external bleeding or open wounds seen"
                 ],
-                detail: "Confirm absence of catastrophic external bleeding before moving immediately to Airway & SMR."
+                detail: "Rule out catastrophic external bleed quickly; keep high suspicion for occult internal bleeding (chest, abdomen, pelvis, femur)."
               }
             ]
           },
@@ -1885,18 +1858,18 @@
               {
                 id: "a_airway",
                 btnLabel: "A · Airway & SMR",
-                phaseLabel: "A — Airway & Manual SMR",
-                title: "Airway Patency & Delegate Manual SMR",
+                phaseLabel: "A · Airway & Manual SMR",
+                title: "Airway Patency & Manual SMR",
                 bullets: [
-                  "Airway clear and open initially",
-                  "Speaks only in short phrases due to breathlessness",
-                  "Helmet on (cracked but intact)"
+                  "Airway open and clear",
+                  "Short phrases only (breathless)",
+                  "Helmet cracked but intact"
                 ],
-                detail: "High-force ejection over handlebars indicates spinal motion restriction (SMR). Delegate manual in-line stabilization to the bystander immediately.",
+                detail: "High-energy ejection indicates spinal motion restriction. Delegate manual in-line SMR to the bystander immediately.",
                 timeCritical: {
                   intId: "smr_bystander",
-                  label: "Manual SMR Delegated to Bystander",
-                  actionText: "Delegate manual in-line spinal stabilization to the bystander before moving on.",
+                  label: "Manual SMR Delegated",
+                  actionText: "Delegate manual SMR to bystander.",
                   rubricId: "a_open"
                 }
               }
@@ -1908,19 +1881,18 @@
               {
                 id: "b_breathing",
                 btnLabel: "B · Breathing & O2",
-                phaseLabel: "B — Breathing & Oxygen Therapy",
-                title: "Breathing Assessment & High-Flow Oxygen",
+                phaseLabel: "B · Breathing & Oxygen",
+                title: "Breathing & High-Flow Oxygen",
                 bullets: [
-                  "RR ~28/min, rapid and shallow",
-                  "SpO2 ~91% on room air",
-                  "Reduced left chest rise; left rib tenderness & crepitus",
-                  "Breath sounds reduced on left, present on right"
+                  "RR 28, rapid and shallow · SpO2 91% (RA)",
+                  "Reduced L chest rise; L rib pain & crepitus",
+                  "Breath sounds reduced on L, clear on R"
                 ],
-                detail: "Spontaneous breathing present — BVM not required initially, but keep BVM ready if respiratory effort worsens or LOC drops.",
+                detail: "Give 15L NRB high-flow O2 now. Keep BVM within reach in case respiratory effort or LOC worsens.",
                 timeCritical: {
                   intId: "o2_nrb",
-                  label: "15L NRB High-Flow O2 Applied",
-                  actionText: "Apply high-concentration supplemental oxygen via non-rebreather mask (15 L/min).",
+                  label: "15L NRB O2 Applied",
+                  actionText: "Apply 15L NRB high-flow O2.",
                   rubricId: "b_o2"
                 }
               }
@@ -1931,15 +1903,15 @@
             items: [
               {
                 id: "c_circ",
-                btnLabel: "C · Circulation & Shock",
-                phaseLabel: "C — Circulation & Perfusion",
-                title: "Pulse, Skin Perfusion & Shock Recognition",
+                btnLabel: "C · Circulation",
+                phaseLabel: "C · Circulation & Perfusion",
+                title: "Pulse, BP & Skin Perfusion",
                 bullets: [
-                  "Radial pulse rapid & weak (~118/min)",
-                  "Skin pale, cool, and diaphoretic",
-                  "Early compensated hypovolemic/obstructive shock"
+                  "Radial pulse 118/min, weak · BP 92/60",
+                  "Skin pale, cool, and clammy",
+                  "No external blood loss seen"
                 ],
-                detail: "No major external bleeding; recognize internal hemorrhage from chest, abdomen, pelvis, and left femur."
+                detail: "Candidate should recognize early compensated shock from occult internal hemorrhage (chest, abdomen, pelvis, femur)."
               }
             ]
           },
@@ -1948,99 +1920,96 @@
             items: [
               {
                 id: "d_neuro",
-                btnLabel: "D · Disability & Pupils",
-                phaseLabel: "D — Disability & Neurological Status",
+                btnLabel: "D · Disability",
+                phaseLabel: "D · Neurological Status",
                 title: "LOC, Pupils, H'stix & Pain",
                 bullets: [
-                  "Alert initially (GCS 15 [4/5/6]), dizzy & anxious",
+                  "GCS 15 [4/5/6] — alert, dizzy, anxious",
                   "Pupils 3 mm, equal and reactive",
-                  "Severe pain in left chest, left abdomen & left hip/thigh",
-                  "H'stix 4.7 mmol/L (if checked)"
+                  "Severe pain: L chest, L abdomen, L hip/thigh",
+                  "H'stix 4.7 mmol/L"
                 ],
-                detail: "Note: Patient becomes increasingly drowsy and agitated as scenario progresses."
+                detail: "Establishes baseline neuro status before expected hypoxia/shock-related deterioration."
               }
             ]
           },
           {
-            groupTitle: "E · Exposure / Environment",
+            groupTitle: "E · Exposure",
             items: [
               {
                 id: "e_head_neck",
                 btnLabel: "Head & Neck",
-                phaseLabel: "E — Full-Body Survey (Head & Neck)",
-                title: "Head & Neck Examination",
+                phaseLabel: "E · Head & Neck",
+                title: "Head & Neck Exam",
                 bullets: [
-                  "Scalp abrasion; helmet cracked but intact",
-                  "No depressed skull fracture or fluid leaks",
-                  "Neck: No obvious injury; trachea midline; neck veins flat"
+                  "Scalp abrasion; no skull depression or CSF leak",
+                  "Neck non-tender; trachea midline; neck veins flat"
                 ],
-                detail: "Apply cervical collar once neck is inspected and palpated."
+                detail: "Inspect and palpate neck before sizing/applying cervical collar while maintaining manual SMR."
               },
               {
                 id: "e_chest",
                 btnLabel: "Chest Exam",
-                phaseLabel: "E — Full-Body Survey (Chest)",
-                title: "Chest Inspection, Palpation & Auscultation",
+                phaseLabel: "E · Chest",
+                title: "Chest Exam",
                 bullets: [
-                  "Bruising over left lower chest; reduced left chest movement",
-                  "Left lower rib tenderness and crepitus",
-                  "Breath sounds reduced on left, clear on right",
-                  "Heart tones normal"
+                  "Bruising over L lower chest; reduced L rise",
+                  "L lower rib tenderness and crepitus",
+                  "Breath sounds reduced on L, clear on R",
+                  "Heart sounds normal"
                 ],
-                detail: "Suspect blunt chest trauma with left rib fractures and evolving left pneumothorax."
+                detail: "Blunt thoracic trauma with rib fractures — watch closely for evolving tension pneumothorax."
               },
               {
                 id: "e_abdomen",
                 btnLabel: "Abdomen Exam",
-                phaseLabel: "E — Full-Body Survey (Abdomen)",
-                title: "Abdominal Inspection & Palpation",
+                phaseLabel: "E · Abdomen",
+                title: "Abdominal Exam",
                 bullets: [
-                  "No obvious external bruising or wounds",
-                  "Tenderness and guarding in epigastrium & left upper quadrant (LUQ)"
+                  "No external bruising or wounds",
+                  "Tenderness and guarding in LUQ & epigastrium"
                 ],
-                detail: "Suspect intra-abdominal hemorrhage (splenic/upper abdominal injury from tree root impact)."
+                detail: "Consistent with occult intra-abdominal bleed (splenic/upper abdominal impact from tree root)."
               },
               {
                 id: "e_pelvis",
                 btnLabel: "Pelvis & Binder",
-                phaseLabel: "E — Full-Body Survey (Pelvis)",
-                title: "Pelvic Assessment & Pelvic Binder",
+                phaseLabel: "E · Pelvis",
+                title: "Pelvic Assessment & Binder",
                 bullets: [
-                  "Significant pelvic pain on gentle palpation",
-                  "Suspected pelvic instability"
+                  "Severe pelvic pain on gentle palpation",
+                  "Pelvis feels unstable"
                 ],
-                detail: "Do not rock or spring the pelvis repeatedly. Apply pelvic binder centered over the greater trochanters.",
+                detail: "Do NOT rock or spring the pelvis repeatedly. Apply pelvic binder centered over the greater trochanters.",
                 timeCritical: {
                   intId: "pelvic_binder",
-                  label: "Pelvic Binder Applied at Greater Trochanters",
-                  actionText: "Apply pelvic binder centered at the greater trochanters immediately.",
+                  label: "Pelvic Binder Applied",
+                  actionText: "Apply pelvic binder at greater trochanters.",
                   rubricId: "e_treat"
                 }
               },
               {
                 id: "e_extrem",
-                btnLabel: "Extremities (L Femur)",
-                phaseLabel: "E — Full-Body Survey (Extremities)",
-                title: "Extremity Exam & Static Splinting",
+                btnLabel: "L Femur / Limbs",
+                phaseLabel: "E · Extremities",
+                title: "Extremities & Static Splint",
                 bullets: [
-                  "Left thigh obvious deformity & swelling (suspected femur fracture)",
-                  "Very painful to move; left distal pulse weaker than right",
-                  "Right leg & both upper limbs: no injury, good distal PMS",
-                  "TRACTION SPLINT CONTRAINDICATED (pelvic fracture + multisystem trauma)"
+                  "L thigh deformed and swollen; painful to move",
+                  "L distal pulse weaker than R",
+                  "R leg & both arms: normal, good distal PMS"
                 ],
-                detail: "Immobilize using static splint / vacuum mattress — never apply a traction splint when pelvic fracture is suspected."
+                detail: "Suspected L femur fracture. Use static splint / vacuum mattress — traction splint is CONTRAINDICATED with pelvic injury."
               },
               {
                 id: "e_posterior",
                 btnLabel: "Posterior & Warmth",
-                phaseLabel: "E — Posterior Exam & Hypothermia Prevention",
-                title: "Log-Roll Posterior Check, Vacuum Mattress & Warming",
+                phaseLabel: "E · Posterior & Warmth",
+                title: "Log-Roll & Hypothermia Prevention",
                 bullets: [
-                  "No obvious penetrating posterior injuries",
-                  "Tenderness over left posterior lower ribs on log-roll",
-                  "Secure on vacuum mattress & initiate active warming"
+                  "No posterior wounds or bleeding",
+                  "Tenderness over L posterior lower ribs"
                 ],
-                detail: "Maintain spinal motion restriction during log-roll, preserve patient dignity, and prevent hypothermia."
+                detail: "Log-roll with strict SMR, secure on vacuum mattress, preserve dignity, and actively warm to prevent trauma hypothermia."
               }
             ]
           },
@@ -2050,52 +2019,51 @@
               {
                 id: "o_sample",
                 btnLabel: "SAMPLE History",
-                phaseLabel: "O — SAMPLE History",
-                title: "Gather SAMPLE History",
+                phaseLabel: "O · SAMPLE",
+                title: "SAMPLE History",
                 bullets: [
-                  "S: Severe pain L chest, L abdomen, L hip/thigh; dizzy & SOB",
-                  "A: None · M: Nil · P: Nil · L: ~2 hours ago",
-                  "E: Thrown over MTB handlebars 40 min ago onto tree root"
+                  "S: L chest/abdomen/thigh pain, dizzy, SOB",
+                  "A: None · M: Nil · P: Nil · L: ~2 hrs ago",
+                  "E: Thrown over handlebars 40 min ago onto root"
                 ],
-                detail: "Obtained from patient (short phrases) and riding bystander."
+                detail: "Obtain concise SAMPLE from patient and riding bystander without delaying urgent interventions."
               },
               {
                 id: "o_load_go",
                 btnLabel: "Load & Go / Air Cmd",
-                phaseLabel: "O — Transport Decision & Early Notification",
-                title: "Critical Transport Decision & Aircraft Notification",
+                phaseLabel: "O · Transport & Alert",
+                title: "Load & Go & Air Command Alert",
                 bullets: [
-                  "Unstable multisystem blunt trauma — immediate Load & Go",
-                  "Notify Aircraft / Air Command early with critical trauma findings"
+                  "Air Command: “Copy critical trauma — ETA 8 min”"
                 ],
-                detail: "Do not delay on scene for non-essential procedures.",
+                detail: "Candidate must recognize unstable multisystem trauma, declare Load & Go, and notify Aircraft / Air Command early.",
                 timeCritical: {
                   intId: "load_go_notify",
-                  label: "Load & Go Declared & Air Command Notified",
-                  actionText: "Declare unstable Load & Go and notify Aircraft / Air Command early.",
+                  label: "Load & Go & Air Command Notified",
+                  actionText: "Declare Load & Go & notify Air Command.",
                   rubricId: "o_handover"
                 }
               }
             ]
           },
           {
-            groupTitle: "Reassessment & Secondary",
+            groupTitle: "Reassess & Handover",
             items: [
               {
                 id: "reassess_airway",
                 btnLabel: "Reassess: Airway/LOC",
-                phaseLabel: "Reassessment — Neurological & Airway Deterioration",
-                title: "LOC Drop (GCS 9) & Gurgling Airway Suction",
+                phaseLabel: "Reassessment · Airway & LOC",
+                title: "LOC Drop (GCS 9) & Gurgling Airway",
                 bullets: [
-                  "Responds only to pain — GCS 9 [2/2/5]",
-                  "Airway gurgling — requires immediate suction & airway maneuvers",
-                  "BP 84/56 mmHg · HR 132/min weak radial"
+                  "Eyes open to pain only — GCS 9 [2/2/5]",
+                  "Loud gurgling sound from airway",
+                  "BP 84/56 · HR 132 weak radial"
                 ],
-                detail: "Trigger deterioration stage if not already active; suction airway and insert OPA/NPA as tolerated.",
+                detail: "Trigger Deteriorated stage if not active. Candidate must immediately suction airway and insert OPA/NPA as tolerated.",
                 timeCritical: {
                   intId: "airway_suction",
-                  label: "Airway Suctioned & Adjunct Placed",
-                  actionText: "Suction gurgling airway and maintain patency with airway maneuvers/adjunct.",
+                  label: "Airway Suctioned & Adjunct",
+                  actionText: "Suction gurgling airway & insert OPA/NPA.",
                   rubricId: "a_adjunct",
                   triggersDeterioration: true
                 }
@@ -2103,19 +2071,18 @@
               {
                 id: "reassess_tension",
                 btnLabel: "Reassess: Tension Pneumo",
-                phaseLabel: "Reassessment — Left Tension Pneumothorax",
-                title: "Evolving Left Tension Pneumothorax & Decompression",
+                phaseLabel: "Reassessment · Tension Pneumothorax",
+                title: "Left Tension Pneumothorax",
                 bullets: [
-                  "RR 32/min shallow, markedly increased work of breathing",
-                  "SpO2 drops to 85% despite high-flow oxygen",
-                  "Left breath sounds markedly diminished/absent",
-                  "Trachea midline, neck veins flat (not required for diagnosis)"
+                  "RR 32, shallow & labored · SpO2 85% despite O2",
+                  "L breath sounds absent",
+                  "Trachea midline, neck veins flat"
                 ],
-                detail: "Perform left needle thoracentesis (2nd ICS midclavicular or 4th/5th ICS anterior axillary) and assist ventilations with BVM.",
+                detail: "Tracheal deviation/JVD are late signs and not required. Perform L needle decompression (2nd ICS MCL or 4th/5th ICS AAL) + BVM.",
                 timeCritical: {
                   intId: "needle_decomp",
-                  label: "Left Needle Decompression & BVM Ventilation",
-                  actionText: "Perform left needle decompression and assist ventilations with BVM.",
+                  label: "L Needle Decomp & BVM",
+                  actionText: "Perform L needle decompression & BVM.",
                   rubricId: "b_bvm",
                   triggersDeterioration: true
                 }
@@ -2123,14 +2090,13 @@
               {
                 id: "secondary_atmist",
                 btnLabel: "Secondary & ATMIST",
-                phaseLabel: "Secondary Survey & Structured Handover",
-                title: "Post-Intervention Reassessment & ATMIST Handover",
+                phaseLabel: "Secondary & Handover",
+                title: "Post-TX Vitals & ATMIST Handover",
                 bullets: [
-                  "Post-decomp/fluids: BP 88/54, HR 124, RR 28, SpO2 93%, GCS 12 [4/3/5]",
-                  "H'stix 4.7 mmol/L · EtCO2 34 mmHg (square waveform)",
-                  "Deliver structured ATMIST handover to receiving team"
+                  "Post-TX: BP 88/54, HR 124, RR 28, SpO2 93%, GCS 12",
+                  "H'stix 4.7 mmol/L · EtCO2 34 mmHg (square)"
                 ],
-                detail: "Confirm pelvic binder at greater trochanters, static L femur splint, SMR, warming, and IV/IO access."
+                detail: "Deliver structured ATMIST handover; verify binder at greater trochanters, static L femur splint, SMR, warming, and IV/IO."
               }
             ]
           }
@@ -2139,175 +2105,176 @@
       {
         id: "scenario-5-hypoglycemia",
         scenarioNumber: "Scenario 5",
-        title: "Scenario 5 – Acute Hypoglycemia (H'stix & Glutose 15)",
+        title: "Scenario 5 – Acute Hypoglycemia",
+        expectedOutcomes: [
+          {
+            id: "eo5_scene",
+            phase: "Scene / X",
+            assessment: "Scene size-up, PPE & rule out trauma",
+            intervention: "Gather companion collateral info",
+            requiredItemIds: ["scene_up", "x_hem"]
+          },
+          {
+            id: "eo5_airway",
+            phase: "A · Airway",
+            assessment: "Assess airway patency & swallow reflex",
+            intervention: "Confirm safe swallow before oral gel",
+            requiredItemIds: ["a_airway"]
+          },
+          {
+            id: "eo5_circ",
+            phase: "C · Circulation",
+            assessment: "Identify HR 106, BP 128/78 & diaphoresis",
+            intervention: "Recognize adrenergic hypoglycemia signs",
+            requiredItemIds: ["c_circ"]
+          },
+          {
+            id: "eo5_hstix",
+            phase: "D · H'stix",
+            assessment: "Check LOC (GCS 13), pupils & H'stix",
+            intervention: "Identify severe hypoglycemia (2.1 mmol/L)",
+            requiredItemIds: ["d_hstix"],
+            requiredIntIds: ["hstix_checked"]
+          },
+          {
+            id: "eo5_glutose",
+            phase: "D · Treatment",
+            assessment: "Verify upright posture & swallow safety",
+            intervention: "Administer Glutose 15 (15g) buccally",
+            requiredItemIds: ["d_glutose"],
+            requiredIntIds: ["glutose_15"]
+          },
+          {
+            id: "eo5_expose",
+            phase: "E · Exposure",
+            assessment: "Head-to-toe check & spot Type 1 DM ID",
+            intervention: "Remove wet shirt & prevent hypothermia",
+            requiredItemIds: ["e_expose"]
+          },
+          {
+            id: "eo5_sample",
+            phase: "O · Others",
+            assessment: "Gather SAMPLE (insulin, no breakfast)",
+            intervention: "Keep patient resting & plan evacuation",
+            requiredItemIds: ["o_sample", "o_transport"]
+          },
+          {
+            id: "eo5_reassess",
+            phase: "Reassess / Handover",
+            assessment: "Recheck H'stix (4.6) & GCS 15",
+            intervention: "Give complex carbs & ATMIST handover",
+            requiredItemIds: ["reassess_hstix", "secondary_atmist"]
+          }
+        ],
         vitals: {
           initial: {
-            stageText: "Initial · Hypoglycemia (H'stix 2.1)",
+            stageText: "Initial · Hypoglycemia (2.1)",
             stageClass: "",
             bp: "128/78 mmHg",
             bpClass: "c-emerald",
-            hr: "106/min (strong)",
+            hr: "106 (strong)",
             hrClass: "c-amber",
-            rr: "18/min (regular)",
+            rr: "18 (regular)",
             rrClass: "c-emerald",
-            spo2: "98% (Room Air)",
+            spo2: "98% (RA)",
             spo2Class: "c-emerald",
-            gcs: "GCS 13 [4/4/5] · Confused",
+            gcs: "13 [4/4/5] · Confused",
             gcsClass: "c-amber",
             hstix: "2.1 mmol/L (LOW)",
             hstixClass: "c-red",
-            skin: "Pale, cool, diaphoretic",
+            skin: "Pale, cool, clammy",
             skinClass: "c-amber",
-            extra: "Airway intact · Swallow reflex OK",
+            extra: "Airway & swallow intact",
             extraClass: ""
           },
           deteriorated: {
-            stageText: "Deteriorated · Neuroglycopenia (H'stix 1.8)",
+            stageText: "Deteriorated · H'stix 1.8",
             stageClass: "crit",
             bp: "134/82 mmHg",
             bpClass: "c-amber",
-            hr: "116/min (strong)",
+            hr: "116 (strong)",
             hrClass: "c-red",
-            rr: "16/min (shallow)",
+            rr: "16 (shallow)",
             rrClass: "c-amber",
-            spo2: "96% (Room Air)",
+            spo2: "96% (RA)",
             spo2Class: "c-emerald",
-            gcs: "GCS 10 [3/3/4] · Very drowsy",
+            gcs: "10 [3/3/4] · Drowsy",
             gcsClass: "c-red",
             hstix: "1.8 mmol/L (CRIT)",
             hstixClass: "c-red",
-            skin: "Cold, clammy, diaphoretic",
+            skin: "Cold, clammy",
             skinClass: "c-red",
-            extra: "Drowsy — Oral gel CONTRAINDICATED",
+            extra: "Unsafe swallow — NO oral gel",
             extraClass: "c-red"
           },
           afterInterventions: {
             glutose_15: {
-              stageText: "Post-Glutose 15 · Recovering (H'stix 4.6)",
+              stageText: "Post-Glutose 15 · H'stix 4.6",
               stageClass: "treated",
               bp: "122/76 mmHg",
               bpClass: "c-emerald",
-              hr: "86/min (strong)",
+              hr: "86 (strong)",
               hrClass: "c-emerald",
-              rr: "16/min (regular)",
+              rr: "16 (regular)",
               rrClass: "c-emerald",
-              spo2: "99% (Room Air)",
+              spo2: "99% (RA)",
               spo2Class: "c-emerald",
-              gcs: "GCS 15 [4/5/6] · Alert & oriented",
+              gcs: "15 [4/5/6] · Alert",
               gcsClass: "c-emerald",
               hstix: "4.6 mmol/L",
               hstixClass: "c-emerald",
               skin: "Warming, dry",
               skinClass: "c-emerald",
-              extra: "Swallow clear · Follow with complex carbs",
+              extra: "Swallow clear · Give complex carbs",
               extraClass: "c-emerald"
             }
           }
         },
         deteriorationCue: {
           atSeconds: 240,
-          message: "04:00 Cue: Untreated hypoglycemia — consider Deteriorated stage (GCS 10, H'stix 1.8)",
+          message: "04:00 Cue · Untreated — trigger Deteriorated (GCS 10, H'stix 1.8)",
           skipIfInterventionsDone: ["glutose_15"]
         },
         criticalErrors: [
           {
             id: "err_oral_gel_unresponsive",
-            label: "Forced Oral Glucose When Unsafe",
+            label: "Forced Oral Gel (Unsafe)",
             detail: "Oral Glutose 15 is contraindicated if swallow/airway reflexes are impaired.",
             rubricId: "a_patency"
           },
           {
             id: "err_missed_hstix",
-            label: "Delayed / Omitted H'stix Check",
+            label: "Missed / Delayed H'stix",
             detail: "Altered mental status requires immediate capillary blood glucose check.",
             rubricId: "d_pupils"
           }
         ],
-        expectedOutcomes: [
-          {
-            id: "eo5_scene",
-            category: "Assessment",
-            text: "Scene size-up, strict PPE & obtains collateral info from hiking companion",
-            requiredItemIds: ["scene_up"]
-          },
-          {
-            id: "eo5_airway",
-            category: "Assessment",
-            text: "Assesses airway patency & confirms intact swallow reflex before oral glucose",
-            requiredItemIds: ["a_airway"]
-          },
-          {
-            id: "eo5_circ",
-            category: "Assessment",
-            text: "Identifies autonomic shock-like signs (HR 106, pale/cool/diaphoretic skin)",
-            requiredItemIds: ["c_circ"]
-          },
-          {
-            id: "eo5_hstix",
-            category: "Assessment",
-            text: "Performs H'stix capillary blood glucose check & identifies hypoglycemia (2.1 mmol/L)",
-            requiredItemIds: ["d_hstix"],
-            requiredIntIds: ["hstix_checked"]
-          },
-          {
-            id: "eo5_sample",
-            category: "Assessment",
-            text: "Gathers SAMPLE history (Type 1 Diabetes, took insulin, skipped breakfast)",
-            requiredItemIds: ["o_sample"]
-          },
-          {
-            id: "eo5_reassess",
-            category: "Assessment",
-            text: "Rechecks H'stix (4.6 mmol/L) & GCS post-treatment and delivers ATMIST handover",
-            requiredItemIds: ["reassess_hstix", "secondary_atmist"]
-          },
-          {
-            id: "eo5_glutose",
-            category: "Intervention",
-            text: "Administers Glutose 15 (15g oral glucose gel) safely via buccal mucosa",
-            requiredItemIds: ["d_glutose"],
-            requiredIntIds: ["glutose_15"]
-          },
-          {
-            id: "eo5_hypo",
-            category: "Intervention",
-            text: "Completes full-body check & prevents hypothermia from sweat-soaked clothing",
-            requiredItemIds: ["e_expose"]
-          },
-          {
-            id: "eo5_carb",
-            category: "Intervention",
-            text: "Provides complex carbohydrate snack once fully alert & plans transport/handover",
-            requiredItemIds: ["secondary_atmist"]
-          }
-        ],
         sequenceGroups: [
           {
-            groupTitle: "X · Catastrophic Hemorrhage",
+            groupTitle: "X · Hemorrhage",
             items: [
               {
                 id: "scene_up",
                 btnLabel: "Scene & General",
-                phaseLabel: "Scene Size-Up & General Impression",
+                phaseLabel: "Scene & General Impression",
                 title: "Scene Safety, PPE & General Impression",
                 bullets: [
-                  "Remote hiking trail — scene safe, 1 patient",
-                  "1 hiking companion on scene able to give history",
-                  "34-year-old sitting on trail bench, slumped forward, visibly sweating",
-                  "Slurred speech: “I feel shaky… don’t know where I am.”"
+                  "Hiking trail — scene safe, 1 patient",
+                  "1 hiking companion available for history",
+                  "34-year-old slumped on bench, sweating heavily",
+                  "“I feel shaky… don’t know where I am.”"
                 ],
-                detail: "Apply standard precautions (gloves/eye protection). Companion reports patient suddenly became dizzy and confused while walking uphill."
+                detail: "Confirm PPE. Companion reports sudden dizziness and confusion while hiking uphill."
               },
               {
                 id: "x_hem",
-                btnLabel: "X · External Bleed",
-                phaseLabel: "X — Catastrophic Hemorrhage",
+                btnLabel: "X · Bleed Sweep",
+                phaseLabel: "X · Catastrophic Hemorrhage",
                 title: "External Hemorrhage Sweep",
                 bullets: [
-                  "No external bleeding or trauma visible",
-                  "No fall from height or impact mechanism"
+                  "No bleeding, wounds, or fall history"
                 ],
-                detail: "Confirm no external hemorrhage and proceed directly to Airway."
+                detail: "Medical presentation — no external hemorrhage; proceed to Airway."
               }
             ]
           },
@@ -2317,14 +2284,13 @@
               {
                 id: "a_airway",
                 btnLabel: "A · Airway & Swallow",
-                phaseLabel: "A — Airway & Swallow Safety",
-                title: "Airway Patency & Gag/Swallow Assessment",
+                phaseLabel: "A · Airway & Swallow",
+                title: "Airway & Swallow Reflex Check",
                 bullets: [
-                  "Airway open and self-maintained; no snoring or gurgling",
-                  "Speech slightly slurred, but coughing and swallowing saliva normally",
-                  "Spinal motion restriction (SMR) not indicated (medical presentation)"
+                  "Airway open; no snoring or gurgling",
+                  "Speech slurred, but coughs and swallows normally"
                 ],
-                detail: "Confirming intact airway reflexes and ability to swallow is essential before administering oral Glutose 15."
+                detail: "No SMR needed (no trauma). Confirming intact swallow reflex is mandatory before giving oral glucose gel."
               }
             ]
           },
@@ -2334,14 +2300,14 @@
               {
                 id: "b_breathing",
                 btnLabel: "B · Breathing",
-                phaseLabel: "B — Breathing Assessment",
-                title: "Respiratory Rate, Effort & Oxygenation",
+                phaseLabel: "B · Breathing",
+                title: "Breathing & Oxygenation",
                 bullets: [
-                  "RR 18/min, regular rhythm and normal depth",
+                  "RR 18, regular and normal depth",
                   "SpO2 98% on room air",
-                  "Breath sounds clear and equal bilaterally"
+                  "Breath sounds clear bilaterally"
                 ],
-                detail: "Supplemental oxygen is not required while SpO2 remains 98% on room air."
+                detail: "Normoxic on room air — supplemental O2 is not required."
               }
             ]
           },
@@ -2351,14 +2317,14 @@
               {
                 id: "c_circ",
                 btnLabel: "C · Circulation",
-                phaseLabel: "C — Circulation & Perfusion",
+                phaseLabel: "C · Circulation",
                 title: "Pulse, BP & Skin Perfusion",
                 bullets: [
-                  "Radial pulse 106/min, strong and regular",
-                  "BP 128/78 mmHg · CRT < 2 seconds",
-                  "Skin pale, cool, and markedly diaphoretic (sweat-soaked shirt)"
+                  "Radial pulse 106/min, strong · BP 128/78",
+                  "CRT < 2s · Shirt soaked in sweat",
+                  "Skin pale, cool, and clammy"
                 ],
-                detail: "Adrenergic sweating and mild tachycardia with normal BP strongly suggest acute hypoglycemia."
+                detail: "Adrenergic diaphoresis + mild tachycardia with normal BP is classic for acute hypoglycemia."
               }
             ]
           },
@@ -2368,55 +2334,54 @@
               {
                 id: "d_hstix",
                 btnLabel: "D · H'stix Check",
-                phaseLabel: "D — Disability (Critical Assessment: Blood Glucose)",
-                title: "LOC, Pupils & H'stix Blood Glucose Check",
+                phaseLabel: "D · Disability & BGL",
+                title: "LOC, Pupils & H'stix",
                 bullets: [
-                  "GCS 13 [4/4/5] — responds to voice, disoriented to time and place",
-                  "Pupils 4 mm, equal and reactive to light",
-                  "CRITICAL FINDING — H'stix: 2.1 mmol/L (Severe Hypoglycemia)"
+                  "GCS 13 [4/4/5] — disoriented to time/place",
+                  "Pupils 4 mm, equal and reactive",
+                  "H'stix: 2.1 mmol/L"
                 ],
-                detail: "Perform capillary finger-prick H'stix immediately for any patient with altered mental status.",
+                detail: "Altered mental status mandates immediate capillary H'stix — identifies severe hypoglycemia (2.1 mmol/L).",
                 timeCritical: {
                   intId: "hstix_checked",
-                  label: "H'stix Blood Glucose Checked (2.1 mmol/L)",
-                  actionText: "Perform capillary H'stix blood glucose check immediately.",
+                  label: "H'stix Checked (2.1 mmol/L)",
+                  actionText: "Perform immediate H'stix blood glucose check.",
                   rubricId: "d_pupils"
                 }
               },
               {
                 id: "d_glutose",
                 btnLabel: "D · Glutose 15",
-                phaseLabel: "D — Disability (Critical Intervention: Oral Glucose)",
-                title: "Administer Glutose 15 (15g Oral Glucose Gel)",
+                phaseLabel: "D · Oral Glucose",
+                title: "Glutose 15 (15g Oral Gel)",
                 bullets: [
-                  "Patient awake enough to sit upright and swallow safely",
-                  "Administer 1 tube of Glutose 15 (15g) inside cheek (buccal mucosa)",
-                  "Do NOT force gel if patient becomes unresponsive / loses swallow"
+                  "Sitting upright; able to swallow on command",
+                  "Swallows gel without coughing or choking"
                 ],
-                detail: "If LOC drops to unresponsive/unable to swallow (Deteriorated stage), oral gel is contraindicated — switch to IV Dextrose 10% or IM Glucagon.",
+                detail: "Give 1 tube Glutose 15 (15g) via buccal mucosa ONLY while swallow is safe. If Deteriorated (GCS 10), oral gel is contraindicated — use IV D10 or IM Glucagon.",
                 timeCritical: {
                   intId: "glutose_15",
-                  label: "Glutose 15 (15g Oral Glucose) Administered",
-                  actionText: "Confirm swallow safety and administer Glutose 15 (15g oral glucose gel).",
+                  label: "Glutose 15 Administered",
+                  actionText: "Confirm swallow safety & give Glutose 15 (15g).",
                   rubricId: "d_deter"
                 }
               }
             ]
           },
           {
-            groupTitle: "E · Exposure / Environment",
+            groupTitle: "E · Exposure",
             items: [
               {
                 id: "e_expose",
-                btnLabel: "Head-to-Toe & Warmth",
-                phaseLabel: "E — Exposure & Hypothermia Prevention",
-                title: "Full-Body Survey, Medical ID & Thermoregulation",
+                btnLabel: "Body & Warmth",
+                phaseLabel: "E · Exposure & Warmth",
+                title: "Head-to-Toe & Thermoregulation",
                 bullets: [
-                  "Head, neck, chest, abdomen, pelvis & limbs: no trauma",
-                  "Medical alert bracelet on left wrist: “Type 1 Diabetes”",
-                  "Change/dry sweat-soaked shirt and cover with blanket to prevent cooling"
+                  "Head-to-toe exam: no injuries",
+                  "Left wrist medical alert: “Type 1 Diabetes”",
+                  "Shirt is sweat-soaked"
                 ],
-                detail: "Check for medical ID tags/insulin pump sites, preserve dignity, and prevent heat loss from heavy diaphoresis."
+                detail: "Check for medical ID/insulin pump, change or dry wet shirt, and cover to prevent evaporative cooling."
               }
             ]
           },
@@ -2426,56 +2391,54 @@
               {
                 id: "o_sample",
                 btnLabel: "SAMPLE History",
-                phaseLabel: "O — SAMPLE History",
-                title: "Gather SAMPLE History from Patient & Companion",
+                phaseLabel: "O · SAMPLE",
+                title: "SAMPLE History",
                 bullets: [
-                  "S: Confusion, shakiness, heavy sweating, slurred speech",
-                  "A: None · M: Insulin (Novorapid & Lantus)",
-                  "P: Type 1 Diabetes Mellitus · L: Took morning insulin 2h ago, skipped breakfast",
-                  "E: Hiking uphill for 90 min without food before onset"
+                  "S: Shaky, confused, sweating, slurred speech",
+                  "A: None · M: Novorapid & Lantus insulin",
+                  "P: Type 1 Diabetes · L: Insulin 2h ago, skipped breakfast",
+                  "E: Uphill hike 90 min without food"
                 ],
-                detail: "Obtained from hiking companion and verified with patient as mentation improves."
+                detail: "Insulin-to-carbohydrate mismatch plus exertion caused acute hypoglycemia."
               },
               {
                 id: "o_transport",
                 btnLabel: "Transport & CRM",
-                phaseLabel: "O — Scene Management & Transport Plan",
-                title: "CRM & Evacuation / Transport Decision",
+                phaseLabel: "O · Transport & CRM",
+                title: "Rest & Evacuation Plan",
                 bullets: [
-                  "Keep patient seated/resting safely while glucose absorbs",
-                  "Coordinate evacuation/transport plan with crew and companion"
+                  "Patient resting comfortably on bench",
+                  "Companion ready to assist with gear"
                 ],
-                detail: "Reassess response 10–15 minutes after Glutose 15 before attempting any exertion."
+                detail: "Avoid exertion while glucose absorbs; reassess H'stix and mentation 10–15 min post-Glutose before moving."
               }
             ]
           },
           {
-            groupTitle: "Reassessment & Secondary",
+            groupTitle: "Reassess & Handover",
             items: [
               {
                 id: "reassess_hstix",
                 btnLabel: "Reassess: H'stix & GCS",
-                phaseLabel: "Reassessment — 10 Min Post-Glutose 15",
-                title: "Repeat H'stix, Neurological Status & Vitals",
+                phaseLabel: "Reassessment · 10 Min Post-TX",
+                title: "Repeat H'stix & Vitals",
                 bullets: [
-                  "Repeat H'stix: improves from 2.1 to 4.6 mmol/L",
-                  "GCS improves to 15 [4/5/6] — alert, oriented, clear speech",
-                  "BP 122/76 mmHg · HR 86/min · RR 16/min · SpO2 99%",
-                  "Sweating resolved; skin warming and dry"
+                  "Repeat H'stix: 4.6 mmol/L",
+                  "GCS 15 [4/5/6] — alert, oriented, clear speech",
+                  "BP 122/76 · HR 86 · RR 16 · SpO2 99%",
+                  "Skin warming and dry"
                 ],
-                detail: "If Glutose 15 was not given, patient deteriorates to GCS 10 and H'stix 1.8 mmol/L."
+                detail: "Confirms glycemic and neurological recovery. If Glutose 15 was withheld, patient deteriorates to GCS 10 / H'stix 1.8."
               },
               {
                 id: "secondary_atmist",
-                btnLabel: "Snack & ATMIST",
-                phaseLabel: "Secondary Survey & Structured Handover",
-                title: "Complex Carbohydrate Follow-Up & ATMIST Handover",
+                btnLabel: "Carbs & ATMIST",
+                phaseLabel: "Secondary & Handover",
+                title: "Complex Carbs & ATMIST Handover",
                 bullets: [
-                  "Offer complex carbohydrate snack (e.g., crackers/sandwich) now that patient is alert",
-                  "Advise avoiding strenuous hiking immediately",
-                  "Deliver structured ATMIST handover to receiving medical team"
+                  "Patient alert and hungry, swallows water cleanly"
                 ],
-                detail: "Complex carbohydrates prevent rebound hypoglycemia after fast-acting Glutose 15 wears off."
+                detail: "Provide complex carbohydrate snack to prevent rebound hypoglycemia, advise no strenuous hiking, and deliver ATMIST handover."
               }
             ]
           }
@@ -2484,78 +2447,68 @@
       {
         id: "scenario-6-ami-cardiac-arrest",
         scenarioNumber: "Scenario 6",
-        title: "Scenario 6 – Acute Myocardial Infarction (AMI) & Cardiac Arrest",
+        title: "Scenario 6 – Acute MI & Cardiac Arrest",
         expectedOutcomes: [
           {
             id: "eo6_scene",
-            category: "Assessment",
-            text: "Performs scene size-up, applies strict PPE & recognizes single-responder (alone) constraint",
-            requiredItemIds: ["scene_up"]
+            phase: "Scene / X",
+            assessment: "Scene size-up, PPE & single-responder check",
+            intervention: "Keep AED/resus kit within reach",
+            requiredItemIds: ["scene_up", "x_hem"]
           },
           {
-            id: "eo6_resp",
-            category: "Assessment",
-            text: "Identifies tachypnea (RR 30) & hypoxemia (SpO2 90%) with clear bilateral lung fields",
-            requiredItemIds: ["b_breathing"]
-          },
-          {
-            id: "eo6_circ",
-            category: "Assessment",
-            text: "Identifies narrow pulse pressure (BP 100/80), tachycardia (HR 120) & diaphoresis",
-            requiredItemIds: ["c_circ"]
-          },
-          {
-            id: "eo6_neuro_pain",
-            category: "Assessment",
-            text: "Assesses GCS 15, PEARL, normal H'stix (5.4 mmol/L) & ischemic chest pain characteristics",
-            requiredItemIds: ["d_neuro"]
-          },
-          {
-            id: "eo6_sample",
-            category: "Assessment",
-            text: "Gathers focused SAMPLE history (cardiac risk factors, sudden chest pain onset)",
-            requiredItemIds: ["o_sample"]
-          },
-          {
-            id: "eo6_arrest_detect",
-            category: "Assessment",
-            text: "Promptly recognizes sudden cardiac arrest (unresponsive, apneic, pulseless) & post-ROSC vitals",
-            requiredItemIds: ["reassess_arrest", "secondary_atmist"]
-          },
-          {
-            id: "eo6_o2",
-            category: "Intervention",
-            text: "Administers high-flow oxygen (15L NRB) for hypoxemia (SpO2 90%)",
+            id: "eo6_breathing",
+            phase: "B · Breathing",
+            assessment: "Identify RR 30 & SpO2 90% (lungs clear)",
+            intervention: "Apply 15L NRB high-flow O2",
             requiredItemIds: ["b_breathing"],
             requiredIntIds: ["o2_nrb"]
           },
           {
-            id: "eo6_aspirin",
-            category: "Intervention",
-            text: "Places patient in position of comfort, minimizes exertion & administers Aspirin 300mg PO",
+            id: "eo6_circ",
+            phase: "C · Circulation",
+            assessment: "Identify BP 100/80, HR 120 & diaphoresis",
+            intervention: "Semi-sitting rest & Aspirin 300mg PO",
             requiredItemIds: ["c_circ"],
             requiredIntIds: ["ami_aspirin"]
           },
           {
-            id: "eo6_load_go",
-            category: "Intervention",
-            text: "Declares Load & Go and notifies Aircraft / Air Command early for suspected AMI",
-            requiredItemIds: ["o_load_go"],
+            id: "eo6_neuro_pain",
+            phase: "D · Disability",
+            assessment: "Check GCS 15, BGL 5.4 & 9/10 ischemic pain",
+            intervention: "Rule out hypoglycemia; recognize ACS",
+            requiredItemIds: ["d_neuro"]
+          },
+          {
+            id: "eo6_sample_load",
+            phase: "O · Others",
+            assessment: "Gather cardiac SAMPLE & recognize AMI",
+            intervention: "Declare Load & Go & notify Air Command",
+            requiredItemIds: ["o_sample", "o_load_go"],
             requiredIntIds: ["load_go_ami"]
           },
           {
-            id: "eo6_cpr_aed",
-            category: "Intervention",
-            text: "Initiates immediate high-quality CPR & delivers AED defibrillation for VF arrest",
+            id: "eo6_arrest",
+            phase: "Reassess · Arrest",
+            assessment: "Recognize unresponsive, apneic, pulseless",
+            intervention: "Start 30:2 CPR & deliver AED shock",
             requiredItemIds: ["reassess_arrest"],
             requiredIntIds: ["cpr_aed"]
           },
           {
-            id: "eo6_rosc_care",
-            category: "Intervention",
-            text: "Secures post-ROSC airway, maintains oxygenation & delivers structured ATMIST handover",
-            requiredItemIds: ["reassess_rosc", "secondary_atmist"],
+            id: "eo6_rosc",
+            phase: "Reassess · ROSC",
+            assessment: "Confirm ROSC pulse & post-ROSC vitals",
+            intervention: "Protect airway, 15L O2 & keep AED pads on",
+            requiredItemIds: ["reassess_rosc"],
             requiredIntIds: ["rosc_airway_o2"]
+          },
+          {
+            id: "eo6_atmist",
+            phase: "Handover",
+            assessment: "Monitor post-ROSC vitals & EtCO2",
+            intervention: "Deliver ATMIST (AMI → VF → Shock → ROSC)",
+            requiredItemIds: ["secondary_atmist"]
           }
         ],
         vitals: {
@@ -2564,59 +2517,59 @@
             stageClass: "",
             bp: "100/80 mmHg",
             bpClass: "c-amber",
-            hr: "120/min (tachycardic)",
+            hr: "120 (tachy)",
             hrClass: "c-red",
-            rr: "30/min (rapid/shallow)",
+            rr: "30 (shallow)",
             rrClass: "c-red",
-            spo2: "90% (Room Air)",
+            spo2: "90% (RA)",
             spo2Class: "c-amber",
-            gcs: "GCS 15 [4/5/6] · Alert/anxious",
+            gcs: "15 [4/5/6] · Anxious",
             gcsClass: "c-emerald",
-            hstix: "5.4 mmol/L (Normal)",
+            hstix: "5.4 mmol/L",
             hstixClass: "c-emerald",
-            skin: "Pale, cool, sweating",
+            skin: "Pale, cool, sweaty",
             skinClass: "c-amber",
-            extra: "9/10 crushing chest pain · High VF risk",
+            extra: "9/10 chest pain · High VF risk",
             extraClass: "c-amber"
           },
           deteriorated: {
-            stageText: "Deteriorated · Cardiac Arrest (VF)",
+            stageText: "Deteriorated · VF Arrest",
             stageClass: "crit",
-            bp: "0/0 (Unrecordable)",
+            bp: "0/0",
             bpClass: "c-red",
-            hr: "0/min (Pulseless · VF)",
+            hr: "0 (Pulseless · VF)",
             hrClass: "c-red",
-            rr: "0/min (Apneic)",
+            rr: "0 (Apneic)",
             rrClass: "c-red",
             spo2: "No capture",
             spo2Class: "c-red",
-            gcs: "GCS 3 [1/1/1] · Unresponsive",
+            gcs: "3 [1/1/1] · Unresponsive",
             gcsClass: "c-red",
             hstix: "5.4 mmol/L",
             hstixClass: "c-emerald",
-            skin: "Cyanotic, cold, sweating",
+            skin: "Cyanotic, cold",
             skinClass: "c-red",
-            extra: "Cardiac Arrest — Immediate CPR & AED",
+            extra: "Cardiac Arrest — CPR & AED",
             extraClass: "c-red"
           },
           afterInterventions: {
             cpr_aed: {
               deteriorated: {
-                stageText: "ROSC · Post-AED Defibrillation",
+                stageText: "ROSC · Post-AED Shock",
                 stageClass: "treated",
                 bp: "112/74 mmHg",
                 bpClass: "c-emerald",
-                hr: "96/min (regular radial)",
+                hr: "96 (regular)",
                 hrClass: "c-emerald",
-                rr: "18/min (spontaneous)",
+                rr: "18 (spont)",
                 rrClass: "c-emerald",
-                spo2: "93% (Room Air)",
+                spo2: "93% (RA)",
                 spo2Class: "c-emerald",
-                gcs: "GCS 13 [3/4/6] · Rousing",
+                gcs: "13 [3/4/6] · Rousing",
                 gcsClass: "c-amber",
                 skin: "Pale, warming",
                 skinClass: "c-emerald",
-                extra: "EtCO2 36 mmHg · Keep AED pads on",
+                extra: "EtCO2 36 · Keep AED pads on",
                 extraClass: "c-emerald"
               }
             },
@@ -2642,13 +2595,13 @@
         },
         deteriorationCue: {
           atSeconds: 180,
-          message: "03:00 Cue: Consider triggering Sudden VF Cardiac Arrest (Deteriorated stage)",
+          message: "03:00 Cue · Trigger VF Cardiac Arrest (Deteriorated)",
           skipIfInterventionsDone: ["cpr_aed"]
         },
         criticalErrors: [
           {
             id: "err_patient_exertion",
-            label: "Allowed Patient Exertion / Walking",
+            label: "Allowed Exertion / Walking",
             detail: "Keep suspected AMI patient at rest in semi-sitting position.",
             rubricId: "c_shock"
           },
@@ -2660,38 +2613,37 @@
           },
           {
             id: "err_delayed_cpr",
-            label: "Delayed CPR / Pulse Check > 10s",
+            label: "Delayed CPR / Check >10s",
             detail: "Confirm arrest in < 10s and begin high-quality compressions immediately.",
             rubricId: "c_pulse"
           }
         ],
         sequenceGroups: [
           {
-            groupTitle: "X · Catastrophic Hemorrhage",
+            groupTitle: "X · Hemorrhage",
             items: [
               {
                 id: "scene_up",
                 btnLabel: "Scene & General",
-                phaseLabel: "Scene Size-Up & General Impression",
+                phaseLabel: "Scene & General Impression",
                 title: "Scene Safety, PPE & General Impression",
                 bullets: [
-                  "Scene safe — responding alone (no bystanders available)",
-                  "1 patient sitting upright, clutching center of chest",
-                  "Visibly pale, anxious, and sweating heavily",
-                  "States: “Sudden crushing pain in my chest… hard to breathe.”"
+                  "Scene safe — responding alone (no bystanders)",
+                  "Patient sitting upright, clutching center of chest",
+                  "Pale, anxious, sweating heavily",
+                  "“Sudden crushing chest pain… hard to breathe.”"
                 ],
-                detail: "Apply strict PPE (gloves/eye protection) and keep AED/resuscitation kit within immediate reach."
+                detail: "Apply strict PPE and position AED/resuscitation kit within arm's reach (single-responder arrest risk)."
               },
               {
                 id: "x_hem",
-                btnLabel: "X · External Bleed",
-                phaseLabel: "X — Catastrophic Hemorrhage",
+                btnLabel: "X · Bleed Sweep",
+                phaseLabel: "X · Catastrophic Hemorrhage",
                 title: "External Hemorrhage Sweep",
                 bullets: [
-                  "No external hemorrhage or traumatic injury visible",
-                  "Non-traumatic medical presentation"
+                  "No external bleeding or trauma seen"
                 ],
-                detail: "Confirm absence of catastrophic external bleeding and proceed immediately to Airway."
+                detail: "Non-traumatic medical presentation; proceed directly to Airway."
               }
             ]
           },
@@ -2701,14 +2653,13 @@
               {
                 id: "a_airway",
                 btnLabel: "A · Airway",
-                phaseLabel: "A — Airway Assessment",
-                title: "Airway Patency & Protection",
+                phaseLabel: "A · Airway",
+                title: "Airway Patency",
                 bullets: [
-                  "Airway open, clear, and self-maintained initially",
-                  "Speaking in short, breathless sentences; no stridor or gurgling",
-                  "Spinal motion restriction (SMR) not indicated"
+                  "Airway open and self-maintained",
+                  "Short breathless sentences; no stridor or gurgling"
                 ],
-                detail: "Monitor airway continuously — sudden cardiac arrest will require immediate airway opening and OPA/NPA."
+                detail: "No SMR needed. Monitor closely — if arrest occurs, open airway immediately and insert OPA/NPA."
               }
             ]
           },
@@ -2718,18 +2669,17 @@
               {
                 id: "b_breathing",
                 btnLabel: "B · Breathing & O2",
-                phaseLabel: "B — Breathing & Oxygen Therapy",
-                title: "Breathing Assessment & High-Flow Oxygen",
+                phaseLabel: "B · Breathing & Oxygen",
+                title: "Breathing & High-Flow Oxygen",
                 bullets: [
-                  "RR 30/min, rapid and shallow with increased work of breathing",
-                  "SpO2 90% on room air (hypoxemic)",
-                  "Breath sounds clear and equal bilaterally (no wheeze or crackles)"
+                  "RR 30, rapid and shallow · SpO2 90% (RA)",
+                  "Breath sounds clear and equal bilaterally"
                 ],
-                detail: "Administer supplemental oxygen via 15L non-rebreather mask to correct hypoxemia (SpO2 < 94%).",
+                detail: "Give 15L NRB high-flow O2 to correct hypoxemia (SpO2 < 94%).",
                 timeCritical: {
                   intId: "o2_nrb",
-                  label: "15L NRB High-Flow O2 Applied",
-                  actionText: "Administer high-flow supplemental oxygen via 15L NRB mask for SpO2 90%.",
+                  label: "15L NRB O2 Applied",
+                  actionText: "Apply 15L NRB O2 for SpO2 90%.",
                   rubricId: "b_o2"
                 }
               }
@@ -2740,20 +2690,19 @@
             items: [
               {
                 id: "c_circ",
-                btnLabel: "C · Circulation & AMI Care",
-                phaseLabel: "C — Circulation & Acute Coronary Care",
-                title: "Perfusion, Comfort Positioning & Aspirin 300mg",
+                btnLabel: "C · Circ & Aspirin",
+                phaseLabel: "C · Circulation & AMI Care",
+                title: "Perfusion, Rest & Aspirin 300mg",
                 bullets: [
-                  "HR 120/min (rapid, regular radial pulse) · BP 100/80 mmHg",
-                  "Skin pale, cool, and sweating (diaphoretic) · CRT ~2.5s",
-                  "Keep patient at rest in semi-sitting position (prevent exertion)",
-                  "Confirm no allergy/GI bleed & administer Aspirin 300mg PO (chewed)"
+                  "HR 120/min, regular radial · BP 100/80",
+                  "Skin pale, cool, sweaty · CRT ~2.5s",
+                  "No drug allergies or GI bleeding history"
                 ],
-                detail: "Narrow pulse pressure (100/80), tachycardia, and diaphoresis indicate acute myocardial ischemia with early cardiogenic stress.",
+                detail: "Narrow pulse pressure (100/80) + tachycardia indicates cardiogenic stress. Keep semi-sitting at rest and give Aspirin 300mg PO (chewed).",
                 timeCritical: {
                   intId: "ami_aspirin",
-                  label: "Semi-Sitting Rest & Aspirin 300mg Administered",
-                  actionText: "Keep patient at rest in semi-sitting position & administer Aspirin 300mg PO (chewed).",
+                  label: "Semi-Sitting & Aspirin 300mg",
+                  actionText: "Keep semi-sitting & give Aspirin 300mg PO.",
                   rubricId: "c_shock"
                 }
               }
@@ -2765,45 +2714,44 @@
               {
                 id: "d_neuro",
                 btnLabel: "D · Disability & Pain",
-                phaseLabel: "D — Disability, H'stix & Pain Assessment",
-                title: "LOC, Pupils, H'stix & Ischemic Pain Assessment",
+                phaseLabel: "D · Disability & Pain",
+                title: "LOC, Pupils, H'stix & Pain",
                 bullets: [
-                  "GCS 15 [4/5/6] — alert, oriented, very anxious",
-                  "Pupils 3 mm, equal and reactive to light (PEARL)",
-                  "H'stix: 5.4 mmol/L (Normal)",
-                  "Pain: 9/10 central crushing chest pressure radiating to L arm & jaw"
+                  "GCS 15 [4/5/6] — alert, very anxious",
+                  "Pupils 3 mm, equal and reactive",
+                  "H'stix: 5.4 mmol/L",
+                  "Pain 9/10 central crushing, radiates to L arm & jaw"
                 ],
-                detail: "Note: Patient is at high risk of sudden ventricular fibrillation (VF) cardiac arrest."
+                detail: "Rules out hypoglycemia; classic ischemic chest pain with high ventricular fibrillation (VF) arrest risk."
               }
             ]
           },
           {
-            groupTitle: "E · Exposure / Environment",
+            groupTitle: "E · Exposure",
             items: [
               {
                 id: "e_chest_neck",
                 btnLabel: "Head, Neck & Chest",
-                phaseLabel: "E — Head, Neck & Chest Examination",
-                title: "Head, Neck & Thoracic Inspection/Palpation",
+                phaseLabel: "E · Head, Neck & Chest",
+                title: "Head, Neck & Chest Exam",
                 bullets: [
-                  "Head & neck unremarkable; trachea midline; JVD flat",
-                  "Chest wall symmetric, no bruising or tenderness on palpation",
-                  "Pain is deep visceral (not reproducible by chest wall pressure)",
-                  "Lung fields clear bilaterally; rapid heart tones"
+                  "Trachea midline; neck veins flat",
+                  "Chest wall symmetric, non-tender on palpation",
+                  "Lungs clear; rapid heart sounds"
                 ],
-                detail: "Non-reproducible visceral chest pain supports acute coronary syndrome over musculoskeletal injury."
+                detail: "Non-reproducible visceral pain supports acute coronary syndrome over musculoskeletal trauma."
               },
               {
                 id: "e_abd_pelvis_limbs",
                 btnLabel: "Abd, Pelvis & Limbs",
-                phaseLabel: "E — Abdomen, Pelvis, Limbs & Thermoregulation",
-                title: "Lower Survey & Hypothermia Prevention",
+                phaseLabel: "E · Lower Body & Warmth",
+                title: "Abdomen, Pelvis, Limbs & Warmth",
                 bullets: [
-                  "Abdomen soft and non-tender; pelvis stable",
-                  "Upper & lower extremities intact, no edema, equal distal PMS",
-                  "Posterior clear; cover patient to prevent cooling from sweat"
+                  "Abdomen soft, non-tender; pelvis stable",
+                  "Limbs intact, equal distal pulses, no edema",
+                  "Posterior clear; skin damp with sweat"
                 ],
-                detail: "Maintain patient dignity and prevent heat loss from diaphoretic skin."
+                detail: "Preserve dignity and cover patient to prevent hypothermia from heavy diaphoresis."
               }
             ]
           },
@@ -2813,55 +2761,53 @@
               {
                 id: "o_sample",
                 btnLabel: "SAMPLE History",
-                phaseLabel: "O — SAMPLE History",
-                title: "Gather Focused SAMPLE History",
+                phaseLabel: "O · SAMPLE",
+                title: "SAMPLE History",
                 bullets: [
-                  "S: Sudden crushing central chest pain (9/10) to L arm/jaw, SOB, sweating",
-                  "A: None · M: Atorvastatin (irregularly)",
-                  "P: Hypertension, hyperlipidemia, smoker · L: Light meal 2 hrs ago",
-                  "E: Sudden onset at rest 15 minutes ago"
+                  "S: 9/10 crushing chest pain to L arm/jaw, SOB, sweating",
+                  "A: None · M: Atorvastatin (irregular)",
+                  "P: HTN, high cholesterol, smoker · L: Light meal 2h ago",
+                  "E: Sudden onset at rest 15 min ago"
                 ],
-                detail: "Multiple cardiovascular risk factors present."
+                detail: "Multiple cardiovascular risk factors support acute myocardial infarction."
               },
               {
                 id: "o_load_go",
                 btnLabel: "Load & Go / Air Cmd",
-                phaseLabel: "O — Transport Priority & Early Notification",
-                title: "Load & Go Decision & Early Air Command Alert",
+                phaseLabel: "O · Transport & Alert",
+                title: "Load & Go & Air Command Alert",
                 bullets: [
-                  "Time-critical suspected AMI — declare immediate Load & Go",
-                  "Notify Aircraft / Air Command early (single responder managing critical case)"
+                  "Air Command: “Copy suspected AMI — aircraft scrambling”"
                 ],
-                detail: "Early notification ensures rapid cardiac center evacuation.",
+                detail: "Single responder managing unstable AMI — declare immediate Load & Go and notify Aircraft / Air Command early.",
                 timeCritical: {
                   intId: "load_go_ami",
-                  label: "Load & Go Declared & Air Command Notified",
-                  actionText: "Declare immediate Load & Go and notify Aircraft / Air Command early.",
+                  label: "Load & Go & Air Command Notified",
+                  actionText: "Declare Load & Go & notify Air Command.",
                   rubricId: "o_handover"
                 }
               }
             ]
           },
           {
-            groupTitle: "Reassessment & Secondary",
+            groupTitle: "Reassess & Handover",
             items: [
               {
                 id: "reassess_arrest",
                 btnLabel: "Reassess: Cardiac Arrest",
-                phaseLabel: "Reassessment — Sudden Cardiac Arrest (VF)",
-                title: "Sudden Collapse, Arrest Recognition, CPR & AED",
+                phaseLabel: "Reassessment · VF Arrest",
+                title: "Sudden Collapse, CPR & AED",
                 triggersDeterioration: true,
                 bullets: [
-                  "CRITICAL EVENT: Patient suddenly slumps over, eyes roll back",
-                  "Unresponsive (GCS 3), apneic (RR 0), carotid pulse ABSENT",
-                  "Start immediate chest compressions (30:2) & apply AED pads",
-                  "AED advises shock (Ventricular Fibrillation) — clear & deliver shock"
+                  "Suddenly slumps over, eyes roll back",
+                  "Unresponsive (GCS 3), not breathing, NO carotid pulse",
+                  "AED: “Shock advised — stand clear”"
                 ],
-                detail: "Confirm pulselessness (< 10 sec), start high-quality CPR immediately, and follow AED voice prompts without delay.",
+                detail: "Confirm arrest in < 10s, start 30:2 compressions immediately, apply AED pads, and deliver shock without delay.",
                 timeCritical: {
                   intId: "cpr_aed",
-                  label: "High-Quality CPR Started & AED Shock Delivered",
-                  actionText: "Initiate immediate high-quality CPR (30:2) and deliver AED defibrillation shock.",
+                  label: "30:2 CPR & AED Shock Delivered",
+                  actionText: "Start 30:2 CPR & deliver AED shock.",
                   rubricId: "c_shock",
                   triggersDeterioration: true
                 }
@@ -2869,33 +2815,31 @@
               {
                 id: "reassess_rosc",
                 btnLabel: "Reassess: Post-ROSC",
-                phaseLabel: "Reassessment — Return of Spontaneous Circulation (ROSC)",
-                title: "ROSC Confirmation, Airway & Oxygenation",
+                phaseLabel: "Reassessment · Post-ROSC",
+                title: "ROSC Confirmation & Airway/O2",
                 bullets: [
-                  "After AED shock & CPR cycle: patient groans and gasps",
-                  "Strong radial & carotid pulse returns (HR 96/min) · BP 112/74 mmHg",
-                  "SpO2 96% on 15L NRB · GCS 13 [3/4/6] · EtCO2 36 mmHg",
-                  "Maintain airway patency, high-flow oxygen & keep AED pads attached"
+                  "Patient groans and gasps after shock + CPR",
+                  "Strong carotid & radial pulse returns (HR 96)",
+                  "BP 112/74 · SpO2 96% (15L NRB) · GCS 13 · EtCO2 36"
                 ],
-                detail: "Do not remove AED pads after ROSC in case of recurrent ventricular fibrillation.",
+                detail: "Maintain patent airway and 15L NRB oxygen; leave AED pads attached in case of recurrent VF.",
                 timeCritical: {
                   intId: "rosc_airway_o2",
-                  label: "ROSC Confirmed, Airway & 15L NRB Maintained",
-                  actionText: "Confirm ROSC pulse, maintain patent airway & 15L NRB oxygen, and keep AED pads attached.",
+                  label: "ROSC Airway, O2 & Pads Kept On",
+                  actionText: "Maintain airway, 15L O2 & keep AED pads on.",
                   rubricId: "a_open"
                 }
               },
               {
                 id: "secondary_atmist",
                 btnLabel: "Secondary & ATMIST",
-                phaseLabel: "Secondary Survey & Structured Handover",
-                title: "Post-ROSC Monitoring & ATMIST Handover",
+                phaseLabel: "Secondary & Handover",
+                title: "Post-ROSC Monitoring & ATMIST",
                 bullets: [
-                  "Repeat vitals: BP 112/74, HR 96, RR 18, SpO2 96%, GCS 13, H'stix 5.4",
-                  "Continuous cardiac rhythm & EtCO2 monitoring during evacuation",
-                  "Deliver structured ATMIST handover (AMI -> VF Arrest -> 1x AED Shock -> ROSC)"
+                  "BP 112/74, HR 96, RR 18, SpO2 96%, GCS 13, H'stix 5.4",
+                  "Continuous EtCO2 36 mmHg & AED monitoring"
                 ],
-                detail: "Prepare for immediate transport to PCI-capable receiving hospital."
+                detail: "Deliver structured ATMIST (AMI → VF arrest → 1x AED shock → ROSC) for rapid PCI-center evacuation."
               }
             ]
           }
@@ -2977,27 +2921,8 @@
         .replace(/'/g, "&#39;");
     }
 
-    function loadSavedCustomScenarios() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_SCENARIOS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveCustomScenarios(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY_CUSTOM_SCENARIOS, JSON.stringify(list));
-      } catch (e) {
-        /* ignore storage quota errors */
-      }
-    }
-
     const state = {
       activeScenarioId: SCENARIOS[0].id,
-      customScenarios: loadSavedCustomScenarios(),
       selectedItemId: SCENARIOS[0].sequenceGroups[0].items[0].id,
       currentSessionEntryId: null,
       timerSeconds: 0,
@@ -3034,15 +2959,11 @@
     }
 
     function getAllScenarios() {
-      return [...SCENARIOS, ...state.customScenarios];
+      return SCENARIOS;
     }
 
     function getActiveScenario() {
-      return getAllScenarios().find(s => s.id === state.activeScenarioId) || SCENARIOS[0];
-    }
-
-    function isCustomScenario(scId) {
-      return state.customScenarios.some(s => s.id === scId);
+      return SCENARIOS.find(s => s.id === state.activeScenarioId) || SCENARIOS[0];
     }
 
     function resolveScenarioVitals(sc, doneInt, deteriorated) {
@@ -3209,21 +3130,6 @@
       el._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function copyTextSafe(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } catch (e) {
-        /* ignore */
-      }
-      document.body.removeChild(ta);
-    }
-
     /* =========================================================================
        4. TIMER & ITEM STAY-DURATION LOGGING
        ========================================================================= */
@@ -3248,7 +3154,7 @@
         <div class="det-cue-bar">
           <span class="det-cue-msg">${escapeHtml(sc.deteriorationCue.message)}</span>
           <span class="det-cue-actions">
-            <button type="button" class="det-cue-btn" data-cue-action="trigger">Trigger Deteriorated</button>
+            <button type="button" class="det-cue-btn" data-cue-action="trigger">Deteriorate</button>
             <button type="button" class="det-cue-dismiss" data-cue-action="dismiss" aria-label="Dismiss cue">✕</button>
           </span>
         </div>
@@ -3449,8 +3355,9 @@
         ? sc.expectedOutcomes
         : getFlatItems(sc).map(it => ({
             id: `auto_${it.id}`,
-            category: it.timeCritical ? "Intervention" : "Assessment",
-            text: it.timeCritical ? `${it.btnLabel} (${it.timeCritical.label})` : it.title,
+            phase: it.phaseLabel || "Step",
+            assessment: it.title,
+            intervention: it.timeCritical ? it.timeCritical.label : "Assess & record findings",
             requiredItemIds: [it.id],
             requiredIntIds: it.timeCritical ? [it.timeCritical.intId] : []
           }));
@@ -3460,30 +3367,35 @@
         const reqInts = def.requiredIntIds || [];
         const itemsDone = reqItems.every(id => state.assessedItems[id] !== undefined);
         const intsDone = reqInts.every(id => state.doneInterventions[id] !== undefined);
+        const hasTx = reqInts.length > 0;
         const autoAchieved = (reqItems.length > 0 || reqInts.length > 0) && itemsDone && intsDone;
         const achieved = state.outcomeOverrides[def.id] !== undefined
           ? state.outcomeOverrides[def.id]
           : autoAchieved;
-        const category = def.category || (reqInts.length > 0 ? "Intervention" : "Assessment");
+
+        let statusLabel = achieved ? "✓ Achieved" : "✗ Missed";
+        if (!achieved && itemsDone && hasTx && !intsDone) {
+          statusLabel = "✗ TX Missed";
+        }
 
         return {
           ...def,
-          category,
-          achieved
+          phase: def.phase || def.category || "Step",
+          assessment: def.assessment || def.text || "",
+          intervention: def.intervention || "",
+          itemsDone,
+          intsDone,
+          hasTx,
+          achieved,
+          statusLabel
         };
       });
 
-      const assessmentList = list.filter(o => o.category === "Assessment");
-      const interventionList = list.filter(o => o.category === "Intervention");
       const achievedCount = list.filter(o => o.achieved).length;
       const totalCount = list.length;
 
       return {
         list,
-        assessmentList,
-        assessmentAchieved: assessmentList.filter(o => o.achieved).length,
-        interventionList,
-        interventionAchieved: interventionList.filter(o => o.achieved).length,
         achievedCount,
         totalCount,
         allAchieved: totalCount > 0 && achievedCount === totalCount
@@ -3650,17 +3562,17 @@
         return;
       }
 
-      const isLogged = state.assessedItems[item.id] !== undefined;
-      const previewPillHtml = !isLogged
-        ? `<span class="ds-preview-pill">Preview — Tap button on left to log when candidate performs</span>`
-        : "";
-
       const bulletsHtml = (item.bullets || [])
         .map(b => `<li>${escapeHtml(b)}</li>`)
         .join("");
 
-      const detailHtml = item.detail
-        ? `<div class="ds-readout-detail">${escapeHtml(item.detail)}</div>`
+      const rationaleHtml = item.detail
+        ? `
+          <div class="ds-rationale-half">
+            <div class="ds-rationale-lbl">Instructor Rationale</div>
+            <div class="ds-rationale-text">${escapeHtml(item.detail)}</div>
+          </div>
+        `
         : "";
 
       let tcHtml = "";
@@ -3673,7 +3585,7 @@
             <div class="tc-box-text">
               ${isDone
                 ? `✓ ${escapeHtml(tc.label)} (@ ${fmtTime(doneAt)})`
-                : `TIME-CRITICAL: ${escapeHtml(tc.actionText)}`}
+                : `TX: ${escapeHtml(tc.actionText)}`}
             </div>
             <button
               type="button"
@@ -3683,7 +3595,7 @@
               data-tc-rubric="${escapeHtml(tc.rubricId || "")}"
               data-tc-triggers-det="${tc.triggersDeterioration ? "1" : ""}"
             >
-              ${isDone ? "✓ Completed (Undo)" : "Mark Done"}
+              ${isDone ? "✓ Done (Undo)" : "Mark Done"}
             </button>
           </div>
         `;
@@ -3695,13 +3607,14 @@
             <div class="ds-kicker">${escapeHtml(item.phaseLabel || "")}</div>
             <div class="ds-title">${escapeHtml(item.title)}</div>
           </div>
-          ${previewPillHtml}
         </div>
 
         <div class="ds-readout">
-          <div class="ds-readout-lbl">Quick Student Response</div>
-          <ul class="ds-readout-list">${bulletsHtml}</ul>
-          ${detailHtml}
+          <div class="ds-say-half">
+            <div class="ds-readout-lbl">Quick Student Response · Read Out</div>
+            <ul class="ds-readout-list">${bulletsHtml}</ul>
+          </div>
+          ${rationaleHtml}
         </div>
 
         ${tcHtml}
@@ -3738,9 +3651,9 @@
         .join("");
 
       card.innerHTML = `
-        <div class="panel-head">
-          <span class="panel-title">Contraindications &amp; Critical Error Flags</span>
-          <span style="font-size: 12px; font-weight: 800; color: var(--red-bright);">${loggedCount} flagged</span>
+        <div class="left-errors-head">
+          <span class="left-errors-title">Contraindications &amp; Critical Errors</span>
+          <span class="left-errors-count">${loggedCount} flagged</span>
         </div>
         <div class="error-chip-grid">${chipsHtml}</div>
       `;
@@ -3762,15 +3675,21 @@
 
       const errAlertHtml = loggedErrIds.length > 0
         ? `<div class="outcomes-banner crit-alert">
-             <span>✕ ${loggedErrIds.length} CRITICAL ERROR / CONTRAINDICATION FLAGGED DURING SCENARIO</span>
+             <span>✕ ${loggedErrIds.length} CRITICAL ERROR${loggedErrIds.length > 1 ? "S" : ""} FLAGGED</span>
            </div>`
         : "";
 
       const renderOutcomeItem = o => `
         <button type="button" class="outcome-row ${o.achieved ? "achieved" : "missed"}" data-outcome-id="${escapeHtml(o.id)}">
-          <span class="outcome-label">${escapeHtml(o.text)}</span>
+          <span class="outcome-main">
+            <span class="outcome-phase">${escapeHtml(o.phase)}</span>
+            <span class="outcome-pair">
+              <span class="outcome-assess">${escapeHtml(o.assessment)}</span>
+              ${o.intervention ? `<span class="outcome-expect">→ ${escapeHtml(o.intervention)}</span>` : ""}
+            </span>
+          </span>
           <span class="outcome-pill ${o.achieved ? "achieved" : "missed"}">
-            ${o.achieved ? "✓ Achieved" : "✗ Missed"}
+            ${escapeHtml(o.statusLabel)}
           </span>
         </button>
       `;
@@ -3781,29 +3700,12 @@
           <div class="outcomes-banner ${evalRes.allAchieved ? "all-ok" : "partial"}">
             <span>
               ${evalRes.allAchieved
-                ? "✓ ALL EXPECTED FINDINGS & LEARNING OUTCOMES ACHIEVED"
-                : `⚠ EXPECTED FINDINGS & LEARNING OUTCOMES: ${evalRes.achievedCount}/${evalRes.totalCount} ACHIEVED (${evalRes.totalCount - evalRes.achievedCount} MISSED)`}
+                ? `✓ ALL LEARNING OBJECTIVES ACHIEVED (${evalRes.achievedCount}/${evalRes.totalCount})`
+                : `⚠ LEARNING OBJECTIVES: ${evalRes.achievedCount}/${evalRes.totalCount} ACHIEVED · ${evalRes.totalCount - evalRes.achievedCount} MISSED`}
             </span>
           </div>
-
-          <div class="outcome-group-block">
-            <div class="outcome-group-head">
-              <span>Assessment</span>
-              <span>${evalRes.assessmentAchieved} / ${evalRes.assessmentList.length} Achieved</span>
-            </div>
-            <div class="outcomes-grid">
-              ${evalRes.assessmentList.map(renderOutcomeItem).join("")}
-            </div>
-          </div>
-
-          <div class="outcome-group-block">
-            <div class="outcome-group-head">
-              <span>Intervention</span>
-              <span>${evalRes.interventionAchieved} / ${evalRes.interventionList.length} Achieved</span>
-            </div>
-            <div class="outcomes-grid">
-              ${evalRes.interventionList.map(renderOutcomeItem).join("")}
-            </div>
+          <div class="outcomes-list">
+            ${evalRes.list.map(renderOutcomeItem).join("")}
           </div>
         </div>
       `;
@@ -3990,9 +3892,10 @@
       const outcomeRowsHtml = evalRes.list
         .map(o => `
           <tr>
-            <td><strong>${escapeHtml(o.category)}</strong></td>
-            <td>${escapeHtml(o.text)}</td>
-            <td class="center">${o.achieved ? "✔ Achieved" : "✗ Missed"}</td>
+            <td><strong>${escapeHtml(o.phase)}</strong></td>
+            <td>${escapeHtml(o.assessment)}</td>
+            <td>${escapeHtml(o.intervention || "—")}</td>
+            <td class="center">${o.achieved ? "✔ Achieved" : escapeHtml(o.statusLabel)}</td>
           </tr>
         `)
         .join("");
@@ -4083,11 +3986,11 @@
           </div>
         </div>
 
-        <!-- BACK PAGE (PAGE 2): CHRONOLOGICAL TIME LOG & EXPECTED OUTCOMES -->
+        <!-- BACK PAGE (PAGE 2): CHRONOLOGICAL TIME LOG & EXPECTED LEARNING OBJECTIVES -->
         <div class="pdf-page-2">
           <div class="pdf-header">
             <div>
-              <div class="pdf-title">Chronological Time Log &amp; Expected Outcomes</div>
+              <div class="pdf-title">Chronological Time Log &amp; Expected Learning Objectives</div>
               <div class="pdf-sub">${escapeHtml(sc.title)} · Candidate: ${escapeHtml(state.candidateName) || "—"}</div>
             </div>
             <div class="pdf-sub">Page 2 of 2 (Back)</div>
@@ -4097,15 +4000,16 @@
 
           <div class="pdf-outcome-summary">
             ${evalRes.allAchieved
-              ? `ALL EXPECTED FINDINGS & LEARNING OUTCOMES ACHIEVED (${evalRes.achievedCount}/${evalRes.totalCount})`
-              : `EXPECTED FINDINGS & LEARNING OUTCOMES: ${evalRes.achievedCount}/${evalRes.totalCount} ACHIEVED — Assessment: ${evalRes.assessmentAchieved}/${evalRes.assessmentList.length} | Intervention: ${evalRes.interventionAchieved}/${evalRes.interventionList.length}`}
+              ? `ALL EXPECTED LEARNING OBJECTIVES ACHIEVED (${evalRes.achievedCount}/${evalRes.totalCount})`
+              : `EXPECTED LEARNING OBJECTIVES: ${evalRes.achievedCount}/${evalRes.totalCount} ACHIEVED`}
           </div>
 
           <table class="pdf-table">
             <thead>
               <tr>
-                <th style="width: 95px;">Category</th>
-                <th>Expected Finding / Learning Outcome</th>
+                <th style="width: 85px;">Phase</th>
+                <th>Assessment Made</th>
+                <th>Expected Intervention / Action</th>
                 <th class="center" style="width: 85px;">Status</th>
               </tr>
             </thead>
@@ -4145,34 +4049,6 @@
     /* =========================================================================
        6. EVENT LISTENERS & INITIALIZATION
        ========================================================================= */
-    function importScenarioFromText(rawText) {
-      try {
-        const parsed = JSON.parse(rawText);
-        if (!parsed || !parsed.title || !Array.isArray(parsed.sequenceGroups)) {
-          showToast("Invalid JSON: requires title and sequenceGroups");
-          return false;
-        }
-        if (!parsed.id) {
-          parsed.id = `custom_${Date.now()}`;
-        }
-        const existingIdx = state.customScenarios.findIndex(s => s.id === parsed.id);
-        if (existingIdx >= 0) {
-          state.customScenarios[existingIdx] = parsed;
-        } else {
-          state.customScenarios.push(parsed);
-        }
-        saveCustomScenarios(state.customScenarios);
-        state.activeScenarioId = parsed.id;
-        document.getElementById("jsonModal").classList.remove("open");
-        resetAll();
-        showToast(`Loaded: ${parsed.title}`);
-        return true;
-      } catch (err) {
-        showToast("JSON parse error — check syntax");
-        return false;
-      }
-    }
-
     document.getElementById("caseSelect").addEventListener("change", e => {
       const nextId = e.target.value;
       if (nextId === state.activeScenarioId) return;
@@ -4343,78 +4219,6 @@
       }
       renderPrintDocument();
       setTimeout(() => window.print(), 80);
-    });
-
-    document.getElementById("btnJsonModal").addEventListener("click", () => {
-      const sc = getActiveScenario();
-      document.getElementById("jsonTextarea").value = JSON.stringify(sc, null, 2);
-      const delBtn = document.getElementById("btnDeleteCustomScenario");
-      delBtn.style.display = isCustomScenario(sc.id) ? "inline-flex" : "none";
-      document.getElementById("jsonModal").classList.add("open");
-    });
-
-    document.getElementById("btnCloseJson").addEventListener("click", () => {
-      document.getElementById("jsonModal").classList.remove("open");
-    });
-
-    document.getElementById("jsonModal").addEventListener("click", e => {
-      if (e.target.id === "jsonModal") {
-        document.getElementById("jsonModal").classList.remove("open");
-      }
-    });
-
-    document.getElementById("btnUploadJsonFile").addEventListener("click", () => {
-      const fileInput = document.getElementById("jsonFileInput");
-      fileInput.value = "";
-      fileInput.click();
-    });
-
-    document.getElementById("jsonFileInput").addEventListener("change", e => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const content = String(ev.target.result || "");
-        document.getElementById("jsonTextarea").value = content;
-        importScenarioFromText(content);
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("btnDownloadJson").addEventListener("click", () => {
-      const sc = getActiveScenario();
-      const text = document.getElementById("jsonTextarea").value || JSON.stringify(sc, null, 2);
-      const blob = new Blob([text], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${sc.id || "scenario"}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Downloaded ${sc.id || "scenario"}.json`);
-    });
-
-    document.getElementById("btnCopyJson").addEventListener("click", () => {
-      copyTextSafe(document.getElementById("jsonTextarea").value);
-      showToast("Scenario JSON copied");
-    });
-
-    document.getElementById("btnApplyJson").addEventListener("click", () => {
-      importScenarioFromText(document.getElementById("jsonTextarea").value);
-    });
-
-    document.getElementById("btnDeleteCustomScenario").addEventListener("click", () => {
-      const sc = getActiveScenario();
-      if (!isCustomScenario(sc.id)) return;
-      if (!window.confirm(`Delete custom scenario "${sc.title}"?`)) return;
-      state.customScenarios = state.customScenarios.filter(s => s.id !== sc.id);
-      saveCustomScenarios(state.customScenarios);
-      state.activeScenarioId = SCENARIOS[0].id;
-      document.getElementById("jsonModal").classList.remove("open");
-      resetAll();
-      showToast(`Deleted: ${sc.title}`);
     });
 
     window.addEventListener("pagehide", saveActiveSession);

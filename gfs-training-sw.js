@@ -1,5 +1,5 @@
 /* GFS Medical Training Console Offline-First Service Worker */
-const CACHE_NAME = 'gfs-medical-training-v1';
+const CACHE_NAME = 'gfs-medical-training-v2';
 const PRECACHE_URLS = [
   './gfs-medical-training-console.html',
   './gfs-training-manifest.json',
