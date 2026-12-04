@@ -180,6 +180,23 @@
         </div>
       </div>
 
+      <!-- HKT Time Preview -->
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-0.5 bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[10.5px] shrink-0">
+          <button id="previewNowBtn" type="button" onclick="setPreviewOffset(null)" class="px-2 py-1 rounded-md font-medium bg-slate-800 text-white transition-colors">Now</button>
+          <button id="preview1hBtn" type="button" onclick="setPreviewOffset(60)" class="px-1.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors">+1h</button>
+          <button id="preview2hBtn" type="button" onclick="setPreviewOffset(120)" class="px-1.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors">+2h</button>
+          <button id="preview4hBtn" type="button" onclick="setPreviewOffset(240)" class="px-1.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors">+4h</button>
+        </div>
+        <input
+          type="datetime-local"
+          id="previewTimeInput"
+          onchange="setPreviewCustomHkt(this.value)"
+          title="Preview at custom HKT date & time"
+          class="min-w-0 flex-1 bg-slate-900 border border-slate-800 focus:border-amber-500/60 rounded-lg px-2 py-1 text-[10.5px] font-mono text-slate-300 focus:outline-none [color-scheme:dark]"
+        />
+      </div>
+
       <input
         type="text"
         id="searchInput"
@@ -384,6 +401,8 @@
 
     let seriesCNotams = [];
     let scopeFilter = 'today';
+    let previewTimeMs = null;
+    let previewPresetMins = null;
     let isFetching = false;
     let map = null;
     let notamLayer = null;
@@ -545,9 +564,28 @@
     const WEEKDAYS = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
     const MONTH_REGEX_SRC = 'JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|SEPT|OCTOBER|NOVEMBER|DECEMBER|JAN|FEB|MAR|APR|JUN|JUL|AUG|SEP|OCT|NOV|DEC';
 
-    function getNowHKT() {
-      const now = new Date();
-      const hkt = new Date(now.getTime() + 8 * 3600000);
+    function getEffectiveNow() {
+      return previewTimeMs !== null ? new Date(previewTimeMs) : new Date();
+    }
+
+    function dateToHktInput(d) {
+      const hkt = new Date(d.getTime() + 8 * 3600000);
+      const y = hkt.getUTCFullYear();
+      const m = String(hkt.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(hkt.getUTCDate()).padStart(2, '0');
+      const hh = String(hkt.getUTCHours()).padStart(2, '0');
+      const mm = String(hkt.getUTCMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day}T${hh}:${mm}`;
+    }
+
+    function hktInputToDate(val) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec((val || '').trim());
+      if (!m) return null;
+      return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0) - 8 * 3600000);
+    }
+
+    function getNowHKT(refDate = getEffectiveNow()) {
+      const hkt = new Date(refDate.getTime() + 8 * 3600000);
       const y = hkt.getUTCFullYear();
       const m = hkt.getUTCMonth();
       const d = hkt.getUTCDate();
@@ -773,7 +811,7 @@
       }
 
       let countdown = '';
-      const now = new Date();
+      const now = getEffectiveNow();
       if (status && status.activeInterval) {
         const end = status.activeInterval.end;
         if (end.getUTCFullYear() >= 2090) {
@@ -793,7 +831,7 @@
     }
 
     function getNotamStatus(notam) {
-      const now = new Date();
+      const now = getEffectiveNow();
       const toD = notam.validToUtc ? new Date(notam.validToUtc) : null;
       if (toD && !isNaN(toD.getTime()) && now > toD) {
         return { code: 'expired', activeToday: false, color: '#64748b', dot: 'bg-slate-500', label: 'EXPIRED', activeInterval: null, nextInterval: null };
@@ -1295,10 +1333,71 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
     }
 
+    function syncPreviewControls() {
+      const isNow = previewTimeMs === null;
+      const nowCls = 'px-2 py-1 rounded-md font-medium bg-slate-800 text-white transition-colors';
+      const activePreviewCls = 'px-1.5 py-1 rounded-md font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-colors';
+      const idleCls = 'px-1.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors';
+      const nowIdleCls = 'px-2 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors';
+
+      document.getElementById('previewNowBtn').className = isNow ? nowCls : nowIdleCls;
+      document.getElementById('preview1hBtn').className = previewPresetMins === 60 ? activePreviewCls : idleCls;
+      document.getElementById('preview2hBtn').className = previewPresetMins === 120 ? activePreviewCls : idleCls;
+      document.getElementById('preview4hBtn').className = previewPresetMins === 240 ? activePreviewCls : idleCls;
+
+      const input = document.getElementById('previewTimeInput');
+      if (input) {
+        input.value = dateToHktInput(getEffectiveNow());
+        input.className = isNow
+          ? 'min-w-0 flex-1 bg-slate-900 border border-slate-800 focus:border-amber-500/60 rounded-lg px-2 py-1 text-[10.5px] font-mono text-slate-300 focus:outline-none [color-scheme:dark]'
+          : 'min-w-0 flex-1 bg-amber-500/10 border border-amber-500/50 focus:border-amber-400 rounded-lg px-2 py-1 text-[10.5px] font-mono text-amber-200 focus:outline-none [color-scheme:dark]';
+      }
+    }
+
+    function setPreviewOffset(mins) {
+      if (mins === null) {
+        previewTimeMs = null;
+        previewPresetMins = null;
+      } else {
+        previewTimeMs = Date.now() + mins * 60000;
+        previewPresetMins = mins;
+      }
+      syncPreviewControls();
+      updateClock();
+      refreshAll();
+    }
+
+    function setPreviewCustomHkt(val) {
+      const d = hktInputToDate(val);
+      if (!d || isNaN(d.getTime())) {
+        setPreviewOffset(null);
+        return;
+      }
+      previewTimeMs = d.getTime();
+      previewPresetMins = 'custom';
+      syncPreviewControls();
+      updateClock();
+      refreshAll();
+    }
+
     function updateClock() {
       const hkt = getNowHKT();
-      document.getElementById('hktClock').textContent = `${hkt.hhmm} HKT`;
-      document.getElementById('todayDateLabel').textContent = `${hkt.dateStr} HKT`;
+      const isPreview = previewTimeMs !== null;
+      const clockEl = document.getElementById('hktClock');
+      const dateEl = document.getElementById('todayDateLabel');
+      const liveBtn = document.getElementById('filterLiveBtn');
+
+      clockEl.textContent = isPreview ? `PREVIEW ${hkt.hhmm} HKT` : `${hkt.hhmm} HKT`;
+      clockEl.className = isPreview ? 'text-xs font-mono text-amber-300 font-medium' : 'text-xs font-mono text-slate-400';
+
+      dateEl.textContent = isPreview ? `Preview ${hkt.dateStr} HKT` : `${hkt.dateStr} HKT`;
+      dateEl.className = isPreview ? 'font-mono text-[10.5px] text-amber-300' : 'font-mono text-[10.5px] text-slate-400';
+
+      if (liveBtn) liveBtn.textContent = isPreview ? `@ ${hkt.hhmm}` : 'Live Now';
+      if (!isPreview) {
+        const input = document.getElementById('previewTimeInput');
+        if (input && document.activeElement !== input) input.value = dateToHktInput(new Date());
+      }
     }
 
     function refreshAll() {
@@ -1309,6 +1408,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       initMap();
+      syncPreviewControls();
       updateClock();
       refreshAll();
       fetchSeriesCNotams();
