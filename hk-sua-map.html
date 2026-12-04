@@ -129,7 +129,15 @@
     <!-- Filter Controls -->
     <div class="px-3.5 pt-3 pb-2.5 border-b border-slate-800/80 space-y-2 shrink-0">
       <div class="flex items-center justify-between gap-2">
-        <div class="grid grid-cols-2 gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-xs flex-1">
+        <div class="grid grid-cols-3 gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px] flex-1">
+          <button
+            id="filterLiveBtn"
+            type="button"
+            onclick="setScopeFilter('live')"
+            class="py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors"
+          >
+            Live Now
+          </button>
           <button
             id="filterTodayBtn"
             type="button"
@@ -587,34 +595,74 @@
       return wins;
     }
 
-    function utcDayWindowsOverlapRange(year, month, day, windows, rangeStart, rangeEnd) {
-      const list = windows.length ? windows : [{ sH: 0, sM: 0, eH: 23, eM: 59 }];
-      for (const w of list) {
-        const wStart = new Date(Date.UTC(year, month, day, w.sH, w.sM, 0));
-        let wEnd = new Date(Date.UTC(year, month, day, w.eH, w.eM, 59, 999));
-        if (wEnd < wStart) wEnd = new Date(wEnd.getTime() + 86400000);
-        if (wStart <= rangeEnd && wEnd >= rangeStart) return true;
+    function getUtcCandidateDays(rangeStart, rangeEnd) {
+      const days = [];
+      const cur = new Date(Date.UTC(rangeStart.getUTCFullYear(), rangeStart.getUTCMonth(), rangeStart.getUTCDate() - 1));
+      const limit = new Date(Date.UTC(rangeEnd.getUTCFullYear(), rangeEnd.getUTCMonth(), rangeEnd.getUTCDate() + 1));
+      while (cur <= limit) {
+        days.push({
+          y: cur.getUTCFullYear(),
+          m: cur.getUTCMonth(),
+          d: cur.getUTCDate(),
+          dow: cur.getUTCDay()
+        });
+        cur.setUTCDate(cur.getUTCDate() + 1);
       }
-      return false;
+      return days;
     }
 
-    function matchesExplicitScheduleDay(notam, hkt) {
-      const rawD = (notam.dField || notam.schedule || '').toUpperCase().replace(/\bUTC\b/g, '').trim();
-      if (!rawD || /\bDLY\b|\bDAILY\b|\bH24\b/i.test(rawD)) return true;
+    function pushClippedDayIntervals(out, year, month, day, windows, fromD, toD) {
+      const list = windows.length ? windows : [{ sH: 0, sM: 0, eH: 23, eM: 59 }];
+      for (const w of list) {
+        let wStart = new Date(Date.UTC(year, month, day, w.sH, w.sM, 0, 0));
+        let wEnd = new Date(Date.UTC(year, month, day, w.eH, w.eM, 59, 999));
+        if (wEnd < wStart) wEnd = new Date(wEnd.getTime() + 86400000);
+        if (fromD && wStart < fromD) wStart = new Date(fromD.getTime());
+        if (toD && wEnd > toD) wEnd = new Date(toD.getTime());
+        if (wStart <= wEnd) out.push({ start: wStart, end: wEnd });
+      }
+    }
+
+    function getNotamScheduleIntervals(notam, rangeStart, rangeEnd) {
+      const fromD = notam.validFromUtc ? new Date(notam.validFromUtc) : null;
+      const toD = notam.validToUtc ? new Date(notam.validToUtc) : null;
+      const validFrom = (fromD && !isNaN(fromD.getTime())) ? fromD : null;
+      const validTo = (toD && !isNaN(toD.getTime())) ? toD : null;
+      if (validFrom && validFrom > rangeEnd) return [];
+      if (validTo && validTo < rangeStart) return [];
+
+      const rawD = (notam.dField || '').toUpperCase().replace(/\bUTC\b/g, '').trim();
+      const rawSched = (notam.schedule || '').toUpperCase().replace(/\bUTC\b/g, '').trim();
+      const src = rawD || rawSched;
+      const candidates = getUtcCandidateDays(rangeStart, rangeEnd);
+      const intervals = [];
+
+      // Continuous / Daily / H24
+      if (!src || !rawD || /\bDLY\b|\bDAILY\b|\bH24\b/.test(rawD)) {
+        const wins = Array.isArray(notam.dailyWindowsUtc) && notam.dailyWindowsUtc.length
+          ? notam.dailyWindowsUtc.map(w => {
+              const [sH, sM] = w.start.split(':').map(Number);
+              const [eH, eM] = w.end.split(':').map(Number);
+              return { sH, sM, eH, eM };
+            })
+          : [];
+        if (wins.length > 0) {
+          for (const c of candidates) {
+            pushClippedDayIntervals(intervals, c.y, c.m, c.d, wins, validFrom, validTo);
+          }
+        } else if (validFrom || validTo) {
+          const s = validFrom || rangeStart;
+          const e = validTo || rangeEnd;
+          if (s <= e) intervals.push({ start: s, end: e });
+        }
+        return intervals.filter(iv => iv.start <= rangeEnd && iv.end >= rangeStart);
+      }
 
       // Normalize "25 NOV" or "24-26 NOV" to "NOV 25" / "NOV 24-26"
-      const normalized = rawD.replace(
+      const normalized = src.replace(
         new RegExp(`\\b(\\d{1,2}(?:\\s*-\\s*\\d{1,2})?)\\s+(${MONTH_REGEX_SRC})\\b`, 'g'),
         '$2 $1'
       );
-
-      // Candidate UTC calendar dates that intersect today HKT (prev UTC day 16:00-23:59 + curr UTC day 00:00-15:59)
-      const prevUtc = new Date(Date.UTC(hkt.y, hkt.m, hkt.d - 1));
-      const currUtc = new Date(Date.UTC(hkt.y, hkt.m, hkt.d));
-      const candidates = [
-        { y: prevUtc.getUTCFullYear(), m: prevUtc.getUTCMonth(), d: prevUtc.getUTCDate(), dow: prevUtc.getUTCDay() },
-        { y: currUtc.getUTCFullYear(), m: currUtc.getUTCMonth(), d: currUtc.getUTCDate(), dow: currUtc.getUTCDay() }
-      ];
 
       // 1) Explicit month + day/range schedule (e.g. "NOVEMBER 02-03 05-10 ... 0000-1300")
       const monthRegex = new RegExp(`\\b(${MONTH_REGEX_SRC})\\b([\\s\\S]*?)(?=\\b(?:${MONTH_REGEX_SRC})\\b|$)`, 'g');
@@ -631,11 +679,11 @@
           for (const c of candidates) {
             if (c.m !== monIdx) continue;
             if (days.size === 0 || days.has(c.d)) {
-              if (utcDayWindowsOverlapRange(c.y, c.m, c.d, effectiveWins, hkt.startUtc, hkt.endUtc)) return true;
+              pushClippedDayIntervals(intervals, c.y, c.m, c.d, effectiveWins, validFrom, validTo);
             }
           }
         }
-        return false;
+        return intervals.filter(iv => iv.start <= rangeEnd && iv.end >= rangeStart);
       }
 
       // 2) Weekday schedule (e.g. "MON-FRI 0100-0900", "MON WED FRI 0200-0800")
@@ -654,9 +702,11 @@
         }
         const wins = extractUtcTimeWindows(normalized);
         for (const c of candidates) {
-          if (allowedDows.has(c.dow) && utcDayWindowsOverlapRange(c.y, c.m, c.d, wins, hkt.startUtc, hkt.endUtc)) return true;
+          if (allowedDows.has(c.dow)) {
+            pushClippedDayIntervals(intervals, c.y, c.m, c.d, wins, validFrom, validTo);
+          }
         }
-        return false;
+        return intervals.filter(iv => iv.start <= rangeEnd && iv.end >= rangeStart);
       }
 
       // 3) Day numbers without month names (e.g. "04 05 24 25 2315-0600" or "24-28 0100-0900")
@@ -664,50 +714,108 @@
       if (bareDays.size > 0) {
         const wins = extractUtcTimeWindows(normalized);
         for (const c of candidates) {
-          if (bareDays.has(c.d) && utcDayWindowsOverlapRange(c.y, c.m, c.d, wins, hkt.startUtc, hkt.endUtc)) return true;
+          if (bareDays.has(c.d)) {
+            pushClippedDayIntervals(intervals, c.y, c.m, c.d, wins, validFrom, validTo);
+          }
         }
-        return false;
+        return intervals.filter(iv => iv.start <= rangeEnd && iv.end >= rangeStart);
       }
 
-      return true;
+      if (validFrom || validTo) {
+        const s = validFrom || rangeStart;
+        const e = validTo || rangeEnd;
+        if (s <= e && s <= rangeEnd && e >= rangeStart) intervals.push({ start: s, end: e });
+      }
+      return intervals;
+    }
+
+    function formatUtcWindowToHkt(w) {
+      const sMin = toMinutes(w.start);
+      const eMin = toMinutes(w.end);
+      if (sMin === null || eMin === null) return '';
+      const fmt = (mins) => {
+        const m = ((mins % 1440) + 1440) % 1440;
+        return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      };
+      return `${fmt(sMin + 480)}–${fmt(eMin + 480)}`;
+    }
+
+    function formatHktDateTime(d) {
+      const hkt = new Date(d.getTime() + 8 * 3600000);
+      const dd = String(hkt.getUTCDate()).padStart(2, '0');
+      const mm = String(hkt.getUTCMonth() + 1).padStart(2, '0');
+      const hh = String(hkt.getUTCHours()).padStart(2, '0');
+      const mi = String(hkt.getUTCMinutes()).padStart(2, '0');
+      return `${dd}/${mm} ${hh}:${mi}`;
+    }
+
+    function formatDurationShort(ms) {
+      const totalMins = Math.max(1, Math.round(ms / 60000));
+      const days = Math.floor(totalMins / 1440);
+      const hrs = Math.floor((totalMins % 1440) / 60);
+      const mins = totalMins % 60;
+      if (days > 0) return `${days}d ${hrs}h`;
+      if (hrs > 0) return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+      return `${mins}m`;
+    }
+
+    function getNotamHktSummary(notam, status) {
+      let hktTime = '';
+      if (Array.isArray(notam.dailyWindowsUtc) && notam.dailyWindowsUtc.length) {
+        hktTime = `${notam.dailyWindowsUtc.map(formatUtcWindowToHkt).filter(Boolean).join(', ')} HKT`;
+      } else {
+        const fromD = notam.validFromUtc ? new Date(notam.validFromUtc) : null;
+        const toD = notam.validToUtc ? new Date(notam.validToUtc) : null;
+        const fromStr = (fromD && !isNaN(fromD.getTime())) ? formatHktDateTime(fromD) : '';
+        const isPerm = toD && !isNaN(toD.getTime()) && toD.getUTCFullYear() >= 2090;
+        const toStr = isPerm ? 'PERM' : ((toD && !isNaN(toD.getTime())) ? formatHktDateTime(toD) : '');
+        if (fromStr || toStr) hktTime = `${fromStr} – ${toStr} HKT`;
+      }
+
+      let countdown = '';
+      const now = new Date();
+      if (status && status.activeInterval) {
+        const end = status.activeInterval.end;
+        if (end.getUTCFullYear() >= 2090) {
+          countdown = 'PERM';
+        } else {
+          countdown = `Ends in ${formatDurationShort(end - now)}`;
+        }
+      } else if (status && status.nextInterval) {
+        countdown = `Starts in ${formatDurationShort(status.nextInterval.start - now)}`;
+      }
+      return { hktTime, countdown };
     }
 
     function isNotamActiveToday(notam) {
       const hkt = getNowHKT();
-      const fromD = notam.validFromUtc ? new Date(notam.validFromUtc) : null;
-      const toD = notam.validToUtc ? new Date(notam.validToUtc) : null;
-      if (fromD && !isNaN(fromD.getTime()) && fromD > hkt.endUtc) return false;
-      if (toD && !isNaN(toD.getTime()) && toD < hkt.startUtc) return false;
-      return matchesExplicitScheduleDay(notam, hkt);
+      return getNotamScheduleIntervals(notam, hkt.startUtc, hkt.endUtc).length > 0;
     }
 
     function getNotamStatus(notam) {
       const now = new Date();
-      const fromD = notam.validFromUtc ? new Date(notam.validFromUtc) : null;
       const toD = notam.validToUtc ? new Date(notam.validToUtc) : null;
       if (toD && !isNaN(toD.getTime()) && now > toD) {
-        return { code: 'expired', activeToday: false, color: '#64748b', dot: 'bg-slate-500' };
+        return { code: 'expired', activeToday: false, color: '#64748b', dot: 'bg-slate-500', label: 'EXPIRED', activeInterval: null, nextInterval: null };
       }
 
-      const activeToday = isNotamActiveToday(notam);
-      if (!activeToday) {
-        return { code: 'upcoming', activeToday: false, color: '#60a5fa', dot: 'bg-blue-300' };
-      }
+      const hkt = getNowHKT();
+      const lookaheadEnd = new Date(Math.max(hkt.endUtc.getTime(), now.getTime() + 7 * 86400000));
+      const lookbackStart = new Date(Math.min(hkt.startUtc.getTime(), now.getTime() - 86400000));
+      const intervals = getNotamScheduleIntervals(notam, lookbackStart, lookaheadEnd)
+        .sort((a, b) => a.start - b.start);
 
-      const inOverallRange = (!fromD || now >= fromD) && (!toD || now <= toD);
-      let inWindow = true;
-      if (Array.isArray(notam.dailyWindowsUtc) && notam.dailyWindowsUtc.length) {
-        const cur = now.getUTCHours() * 60 + now.getUTCMinutes();
-        inWindow = notam.dailyWindowsUtc.some(w => {
-          const s = toMinutes(w.start), e = toMinutes(w.end);
-          return s !== null && e !== null && (e >= s ? (cur >= s && cur <= e) : (cur >= s || cur <= e));
-        });
-      }
+      const activeToday = intervals.some(iv => iv.start <= hkt.endUtc && iv.end >= hkt.startUtc);
+      const activeInterval = intervals.find(iv => iv.start <= now && now <= iv.end) || null;
+      const nextInterval = intervals.find(iv => iv.start > now) || null;
 
-      if (inOverallRange && inWindow) {
-        return { code: 'live', activeToday: true, color: '#0ea5e9', dot: 'bg-sky-400' };
+      if (activeInterval) {
+        return { code: 'live', activeToday: true, color: '#10b981', dot: 'bg-emerald-400', label: 'LIVE', activeInterval, nextInterval };
       }
-      return { code: 'today', activeToday: true, color: '#3b82f6', dot: 'bg-blue-500' };
+      if (activeToday) {
+        return { code: 'today', activeToday: true, color: '#3b82f6', dot: 'bg-blue-500', label: 'TODAY', activeInterval: null, nextInterval };
+      }
+      return { code: 'upcoming', activeToday: false, color: '#60a5fa', dot: 'bg-blue-300', label: 'UPCOMING', activeInterval: null, nextInterval };
     }
 
     /**
@@ -1014,9 +1122,13 @@
     }
 
     function getVisibleNotams() {
-      return scopeFilter === 'today'
-        ? seriesCNotams.filter(isNotamActiveToday)
-        : seriesCNotams.filter(n => getNotamStatus(n).code !== 'expired');
+      const rank = { live: 0, today: 1, upcoming: 2, expired: 3 };
+      const list = scopeFilter === 'live'
+        ? seriesCNotams.filter(n => getNotamStatus(n).code === 'live')
+        : scopeFilter === 'today'
+          ? seriesCNotams.filter(isNotamActiveToday)
+          : seriesCNotams.filter(n => getNotamStatus(n).code !== 'expired');
+      return [...list].sort((a, b) => rank[getNotamStatus(a).code] - rank[getNotamStatus(b).code]);
     }
 
     function renderNotamsOnMap() {
@@ -1026,33 +1138,47 @@
       for (const n of getVisibleNotams()) {
         if (!Number.isFinite(n.lat) || !Number.isFinite(n.lng)) continue;
         const st = getNotamStatus(n);
+        const isLive = st.code === 'live';
+        const { hktTime, countdown } = getNotamHktSummary(n, st);
 
         let shape = null;
         if (n.geometryType === 'polygon' && Array.isArray(n.coordinates) && n.coordinates.length >= 3) {
-          shape = L.polygon(n.coordinates, { color: st.color, weight: 1.75, fillColor: st.color, fillOpacity: 0.16 }).addTo(notamLayer);
+          shape = L.polygon(n.coordinates, { color: st.color, weight: isLive ? 2.2 : 1.5, fillColor: st.color, fillOpacity: isLive ? 0.24 : 0.12 }).addTo(notamLayer);
         } else if (n.geometryType === 'polyline' && Array.isArray(n.coordinates) && n.coordinates.length >= 2) {
-          shape = L.polyline(n.coordinates, { color: st.color, weight: 3, dashArray: '6, 5' }).addTo(notamLayer);
+          shape = L.polyline(n.coordinates, { color: st.color, weight: isLive ? 3.5 : 2.5, dashArray: isLive ? null : '6, 5' }).addTo(notamLayer);
         } else {
-          shape = L.circle([n.lat, n.lng], { radius: n.radius || 400, color: st.color, weight: 1.5, fillColor: st.color, fillOpacity: 0.14, dashArray: '4, 4' }).addTo(notamLayer);
+          shape = L.circle([n.lat, n.lng], { radius: n.radius || 400, color: st.color, weight: isLive ? 2 : 1.5, fillColor: st.color, fillOpacity: isLive ? 0.22 : 0.12, dashArray: isLive ? null : '4, 4' }).addTo(notamLayer);
         }
+
+        const pinHtml = isLive
+          ? `<span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border border-slate-950 shadow"></span></span>`
+          : `<span class="block w-2.5 h-2.5 rounded-full ${st.dot} border border-slate-950 shadow"></span>`;
 
         const pin = L.marker([n.lat, n.lng], {
           icon: L.divIcon({
-            html: `<span class="block w-2.5 h-2.5 rounded-full bg-blue-400 border border-slate-950 shadow"></span>`,
+            html: pinHtml,
             className: '',
-            iconSize: [10, 10],
-            iconAnchor: [5, 5]
+            iconSize: isLive ? [12, 12] : [10, 10],
+            iconAnchor: isLive ? [6, 6] : [5, 5]
           })
         }).addTo(notamLayer);
 
         const utm = latLngToMgrs(n.lat, n.lng, 4);
+        const badgeHtml = isLive
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[9.5px] font-semibold">LIVE</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[9.5px]">${st.label}</span>`;
+
         const popup = `
-          <div class="space-y-1.5 text-xs max-w-[260px]">
+          <div class="space-y-1.5 text-xs max-w-[270px]">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono font-semibold text-blue-300">${esc(n.notamNo)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono font-semibold ${isLive ? 'text-emerald-300' : 'text-blue-300'}">${esc(n.notamNo)}</span>
+                ${badgeHtml}
+              </div>
               <span class="font-mono text-[10px] text-sky-300">${esc(n.upperLimit)}</span>
             </div>
             <div class="text-slate-100 leading-snug">${esc(n.title)}</div>
+            ${hktTime ? `<div class="font-mono text-[10px] ${isLive ? 'text-emerald-300' : 'text-sky-300'}">${esc(hktTime)}${countdown ? ` · ${esc(countdown)}` : ''}</div>` : ''}
             <div class="font-mono text-[10px] text-slate-400">${esc(n.schedule)}</div>
             <div class="font-mono text-[10px] text-slate-400">${n.lat.toFixed(5)}, ${n.lng.toFixed(5)} · ${esc(utm)}</div>
             <details class="pt-1 border-t border-slate-800">
@@ -1062,7 +1188,7 @@
           </div>
         `;
 
-        const tip = `${n.notamNo} · ${n.upperLimit}`;
+        const tip = `${isLive ? '● LIVE · ' : ''}${n.notamNo} · ${n.upperLimit}`;
         if (shape) shape.bindTooltip(tip, { sticky: true, className: 'notam-tip' }).bindPopup(popup);
         pin.bindTooltip(tip, { direction: 'top', offset: [0, -8], className: 'notam-tip' }).bindPopup(popup);
         notamLayersById[n.id] = pin;
@@ -1084,13 +1210,11 @@
      */
     function setScopeFilter(scope) {
       scopeFilter = scope;
-      const isToday = scope === 'today';
-      document.getElementById('filterTodayBtn').className = isToday
-        ? 'py-1 rounded-md font-medium bg-slate-800 text-white transition-colors'
-        : 'py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors';
-      document.getElementById('filterAllBtn').className = !isToday
-        ? 'py-1 rounded-md font-medium bg-slate-800 text-white transition-colors'
-        : 'py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors';
+      const activeCls = 'py-1 rounded-md font-medium bg-slate-800 text-white transition-colors';
+      const idleCls = 'py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition-colors';
+      document.getElementById('filterLiveBtn').className = scope === 'live' ? activeCls : idleCls;
+      document.getElementById('filterTodayBtn').className = scope === 'today' ? activeCls : idleCls;
+      document.getElementById('filterAllBtn').className = scope === 'all' ? activeCls : idleCls;
       refreshAll();
     }
 
@@ -1099,31 +1223,50 @@
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
       const allNonExpired = seriesCNotams.filter(n => getNotamStatus(n).code !== 'expired');
+      const liveCount = allNonExpired.filter(n => getNotamStatus(n).code === 'live').length;
       const activeTodayCount = allNonExpired.filter(isNotamActiveToday).length;
-      const ratioText = `(${activeTodayCount} / ${allNonExpired.length})`;
+      const ratioText = `(${liveCount} live · ${activeTodayCount}/${allNonExpired.length})`;
 
       document.getElementById('notamRatio').textContent = ratioText;
       document.getElementById('mobileBadgeCount').textContent = ratioText;
 
       const items = getVisibleNotams().filter(n => !q || `${n.notamNo} ${n.title} ${n.rawText}`.toLowerCase().includes(q));
       if (!items.length) {
-        box.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">${scopeFilter === 'today' ? 'No Series-C NOTAMs active today' : 'No Series-C NOTAMs'}</div>`;
+        const emptyMsg = scopeFilter === 'live'
+          ? 'No Series-C NOTAMs live right now'
+          : scopeFilter === 'today'
+            ? 'No Series-C NOTAMs active today'
+            : 'No Series-C NOTAMs';
+        box.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">${emptyMsg}</div>`;
         return;
       }
 
       box.innerHTML = items.map(n => {
         const st = getNotamStatus(n);
+        const isLive = st.code === 'live';
+        const { hktTime, countdown } = getNotamHktSummary(n, st);
+        const dotHtml = isLive
+          ? `<span class="relative flex h-2 w-2 shrink-0"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span></span>`
+          : `<span class="w-2 h-2 rounded-full ${st.dot} shrink-0"></span>`;
+
         return `
-          <div onclick="focusNotam('${n.id}')" class="bg-slate-900/70 hover:bg-slate-900 border border-slate-800/80 hover:border-blue-500/40 rounded-lg p-2.5 cursor-pointer transition-colors">
+          <div onclick="focusNotam('${n.id}')" class="bg-slate-900/70 hover:bg-slate-900 border ${isLive ? 'border-emerald-500/40 hover:border-emerald-400/60' : 'border-slate-800/80 hover:border-blue-500/40'} rounded-lg p-2.5 cursor-pointer transition-colors">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full ${st.dot} shrink-0"></span>
-                <span class="font-mono text-xs font-semibold text-blue-300">${esc(n.notamNo)}</span>
+              <div class="flex items-center gap-2 min-w-0">
+                ${dotHtml}
+                <span class="font-mono text-xs font-semibold ${isLive ? 'text-emerald-300' : 'text-blue-300'}">${esc(n.notamNo)}</span>
+                ${isLive ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[9px] font-semibold leading-none">LIVE</span>' : ''}
               </div>
-              <span class="font-mono text-[10.5px] text-sky-300">${esc(n.upperLimit)}</span>
+              <span class="font-mono text-[10.5px] text-sky-300 shrink-0">${esc(n.upperLimit)}</span>
             </div>
             <div class="mt-1 text-xs text-slate-200 line-clamp-2 leading-snug">${esc(n.title)}</div>
-            <div class="mt-1 font-mono text-[10px] text-slate-500 truncate">${esc(n.schedule)}</div>
+            ${(hktTime || countdown) ? `
+              <div class="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px]">
+                <span class="${isLive ? 'text-emerald-300/90' : 'text-sky-300/80'} truncate">${esc(hktTime)}</span>
+                ${countdown ? `<span class="${isLive ? 'text-emerald-300 font-medium' : 'text-slate-400'} shrink-0">${esc(countdown)}</span>` : ''}
+              </div>
+            ` : ''}
+            <div class="mt-0.5 font-mono text-[10px] text-slate-500 truncate">${esc(n.schedule)}</div>
           </div>
         `;
       }).join('');
