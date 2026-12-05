@@ -208,7 +208,11 @@ Public Sub SubmitIntakeRecord()
     Dim csvContent As String
 
     On Error GoTo ErrHandler
-    Set wsIn = ThisWorkbook.Worksheets(SHEET_INTAKE)
+    Set wsIn = GetIntakeSheet(True)
+    If wsIn Is Nothing Then
+        MsgBox "Unable to locate or create the Intake sheet.", vbCritical, "GFS Intake"
+        Exit Sub
+    End If
 
     rawQr = Trim$(CStr(wsIn.Range(CELL_QR).Value))
     initials = UCase$(Trim$(CStr(wsIn.Range(CELL_INITIALS).Value)))
@@ -278,7 +282,8 @@ End Sub
 
 Public Sub ClearIntakeForm()
     Dim wsIn As Worksheet
-    Set wsIn = ThisWorkbook.Worksheets(SHEET_INTAKE)
+    Set wsIn = GetIntakeSheet(True)
+    If wsIn Is Nothing Then Exit Sub
     wsIn.Range(CELL_QR).Value = ""
     wsIn.Range(CELL_INITIALS).Value = ""
     wsIn.Range(CELL_CASENO).Value = ""
@@ -289,7 +294,8 @@ End Sub
 
 Public Sub TestWithSampleQR()
     Dim wsIn As Worksheet
-    Set wsIn = ThisWorkbook.Worksheets(SHEET_INTAKE)
+    Set wsIn = GetIntakeSheet(True)
+    If wsIn Is Nothing Then Exit Sub
     wsIn.Range(CELL_QR).Value = _
         "GFS1:eyJ2IjoxLCJkdCI6IjIwMjYtMTItMDUiLCJtdCI6IkNBU0VWQUMiLCJjYXQiOiJBKyIsImxvYyI6IkhLMDEiLCJ0MCI6IjE0OjA1" & _
         "IiwidDEiOiIxNDoyMCIsInQyIjoiMTQ6MzIiLCJ0MyI6IjE0OjQ4Iiwic3giOiJNIiwiYWciOjU0LCJhbCI6Ik5LREEiLCJjYyI6IkNo" & _
@@ -429,22 +435,24 @@ End Function
 ' 4. FOLDER & UTF-8 BOM FILE I/O
 ' -----------------------------------------------------------------------------
 Private Function ResolveOutputFolder() As String
+    Dim wb As Workbook
     Dim wsCfg As Worksheet
     Dim raw As String
     Dim sep As String
     sep = Application.PathSeparator
+    Set wb = GetTargetWorkbook()
     On Error Resume Next
-    Set wsCfg = ThisWorkbook.Worksheets(SHEET_CONFIG)
+    Set wsCfg = wb.Worksheets(SHEET_CONFIG)
     On Error GoTo 0
     If Not wsCfg Is Nothing Then
         raw = Trim$(CStr(wsCfg.Range("B2").Value))
     End If
     If Len(raw) = 0 Then
-        If Len(ThisWorkbook.Path) = 0 Then
+        If Len(wb.Path) = 0 Then
             Err.Raise vbObjectError + 100, "ResolveOutputFolder", _
                 "Please save this workbook first (as .xlsm), or set OutputFolder in Config!B2."
         End If
-        raw = ThisWorkbook.Path & sep & "GFS_Intake_CSVs" & sep
+        raw = wb.Path & sep & "GFS_Intake_CSVs" & sep
     End If
     If Right$(raw, 1) <> sep And Right$(raw, 1) <> "\" And Right$(raw, 1) <> "/" Then
         raw = raw & sep
@@ -638,18 +646,18 @@ Private Function Base64UrlToBytes(ByVal b64u As String) As Byte()
     p = 0
 
     For i = 1 To Len(clean) Step 4
-        v0 = lut(Asc(Mid$(clean, i, 1)))
-        v1 = lut(Asc(Mid$(clean, i + 1, 1)))
+        v0 = B64Val(lut, Mid$(clean, i, 1))
+        v1 = B64Val(lut, Mid$(clean, i + 1, 1))
         padCount = 0
         If Mid$(clean, i + 2, 1) = "=" Then
             v2 = 0: padCount = padCount + 1
         Else
-            v2 = lut(Asc(Mid$(clean, i + 2, 1)))
+            v2 = B64Val(lut, Mid$(clean, i + 2, 1))
         End If
         If Mid$(clean, i + 3, 1) = "=" Then
             v3 = 0: padCount = padCount + 1
         Else
-            v3 = lut(Asc(Mid$(clean, i + 3, 1)))
+            v3 = B64Val(lut, Mid$(clean, i + 3, 1))
         End If
 
         If v0 < 0 Or v1 < 0 Or v2 < 0 Or v3 < 0 Then
@@ -873,16 +881,59 @@ End Sub
 ' -----------------------------------------------------------------------------
 ' 7. HELPERS
 ' -----------------------------------------------------------------------------
+Private Function GetTargetWorkbook() As Workbook
+    If UCase$(ThisWorkbook.Name) <> "PERSONAL.XLSB" And ThisWorkbook.Worksheets.Count > 0 Then
+        Set GetTargetWorkbook = ThisWorkbook
+    ElseIf Not ActiveWorkbook Is Nothing Then
+        Set GetTargetWorkbook = ActiveWorkbook
+    Else
+        Set GetTargetWorkbook = Workbooks.Add
+    End If
+End Function
+
 Private Function GetOrCreateSheet(ByVal sheetName As String) As Worksheet
+    Dim wb As Workbook
     Dim ws As Worksheet
+    Set wb = GetTargetWorkbook()
     On Error Resume Next
-    Set ws = ThisWorkbook.Worksheets(sheetName)
+    Set ws = wb.Worksheets(sheetName)
     On Error GoTo 0
     If ws Is Nothing Then
-        Set ws = ThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count))
+        Set ws = wb.Worksheets.Add(After:=wb.Worksheets(wb.Worksheets.Count))
         ws.Name = sheetName
     End If
     Set GetOrCreateSheet = ws
+End Function
+
+Private Function GetIntakeSheet(ByVal autoSetup As Boolean) As Worksheet
+    Dim wb As Workbook
+    Dim ws As Worksheet
+    Set wb = GetTargetWorkbook()
+    On Error Resume Next
+    Set ws = wb.Worksheets(SHEET_INTAKE)
+    On Error GoTo 0
+    If ws Is Nothing And autoSetup Then
+        SetupIntakeSheet
+        Set wb = GetTargetWorkbook()
+        On Error Resume Next
+        Set ws = wb.Worksheets(SHEET_INTAKE)
+        On Error GoTo 0
+    End If
+    Set GetIntakeSheet = ws
+End Function
+
+Private Function B64Val(ByRef lut() As Long, ByVal ch As String) As Long
+    Dim c As Long
+    If Len(ch) = 0 Then
+        B64Val = -1
+        Exit Function
+    End If
+    c = AscW(ch)
+    If c < 0 Or c > 255 Then
+        B64Val = -1
+    Else
+        B64Val = lut(c)
+    End If
 End Function
 
 Private Function IsJsonObj(ByVal o As Object) As Boolean
