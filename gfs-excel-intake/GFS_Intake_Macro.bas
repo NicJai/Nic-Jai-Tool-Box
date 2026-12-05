@@ -431,6 +431,8 @@ End Function
 Private Function ResolveOutputFolder() As String
     Dim wsCfg As Worksheet
     Dim raw As String
+    Dim sep As String
+    sep = Application.PathSeparator
     On Error Resume Next
     Set wsCfg = ThisWorkbook.Worksheets(SHEET_CONFIG)
     On Error GoTo 0
@@ -442,9 +444,11 @@ Private Function ResolveOutputFolder() As String
             Err.Raise vbObjectError + 100, "ResolveOutputFolder", _
                 "Please save this workbook first (as .xlsm), or set OutputFolder in Config!B2."
         End If
-        raw = ThisWorkbook.Path & "\GFS_Intake_CSVs\"
+        raw = ThisWorkbook.Path & sep & "GFS_Intake_CSVs" & sep
     End If
-    If Right$(raw, 1) <> "\" Then raw = raw & "\"
+    If Right$(raw, 1) <> sep And Right$(raw, 1) <> "\" And Right$(raw, 1) <> "/" Then
+        raw = raw & sep
+    End If
     ResolveOutputFolder = raw
 End Function
 
@@ -454,9 +458,11 @@ Private Function EnsureFolderExists(ByVal folderPath As String) As Boolean
     Dim cur As String
     Dim i As Long
     Dim startIdx As Long
+    Dim sep As String
 
+    sep = Application.PathSeparator
     clean = folderPath
-    If Right$(clean, 1) = "\" Then clean = Left$(clean, Len(clean) - 1)
+    If Right$(clean, 1) = "\" Or Right$(clean, 1) = "/" Then clean = Left$(clean, Len(clean) - 1)
     If Len(clean) = 0 Then Exit Function
 
     On Error Resume Next
@@ -470,15 +476,21 @@ Private Function EnsureFolderExists(ByVal folderPath As String) As Boolean
         If UBound(parts) < 1 Then Exit Function
         cur = "\\" & parts(0) & "\" & parts(1)
         startIdx = 2
+        sep = "\"
     Else
-        parts = Split(clean, "\")
-        cur = parts(0)
-        startIdx = 1
+        parts = Split(clean, sep)
+        If Left$(clean, 1) = sep Then
+            cur = ""
+            startIdx = 1
+        Else
+            cur = parts(0)
+            startIdx = 1
+        End If
     End If
 
     For i = startIdx To UBound(parts)
         If Len(parts(i)) > 0 Then
-            cur = cur & "\" & parts(i)
+            cur = cur & sep & parts(i)
             If Len(Dir$(cur, vbDirectory)) = 0 Then
                 MkDir cur
             End If
@@ -730,16 +742,23 @@ Private Function ParseJsonValue(ByRef s As String, ByRef idx As Long) As Variant
     End Select
 End Function
 
-Private Function ParseJsonObject(ByRef s As String, ByRef idx As Long) As Object
-    Dim dict As Object
+Private Function MakePair(ByVal k As String, ByRef v As Variant) As Variant
+    Dim p(0 To 1) As Variant
+    p(0) = k
+    AssignVariant p(1), v
+    MakePair = p
+End Function
+
+Private Function ParseJsonObject(ByRef s As String, ByRef idx As Long) As Collection
+    Dim obj As New Collection
     Dim k As String
     Dim v As Variant
-    Set dict = CreateObject("Scripting.Dictionary")
+    obj.Add "__OBJ__"
     idx = idx + 1 ' skip '{'
     SkipWs s, idx
     If Mid$(s, idx, 1) = "}" Then
         idx = idx + 1
-        Set ParseJsonObject = dict
+        Set ParseJsonObject = obj
         Exit Function
     End If
     Do
@@ -749,11 +768,7 @@ Private Function ParseJsonObject(ByRef s As String, ByRef idx As Long) As Object
         If Mid$(s, idx, 1) <> ":" Then Err.Raise vbObjectError + 107, "ParseJsonObject", "Expected ':'"
         idx = idx + 1
         AssignVariant v, ParseJsonValue(s, idx)
-        If IsObject(v) Then
-            Set dict(k) = v
-        Else
-            dict(k) = v
-        End If
+        obj.Add MakePair(k, v)
         SkipWs s, idx
         If Mid$(s, idx, 1) = "," Then
             idx = idx + 1
@@ -764,7 +779,7 @@ Private Function ParseJsonObject(ByRef s As String, ByRef idx As Long) As Object
             Err.Raise vbObjectError + 108, "ParseJsonObject", "Expected ',' or '}'"
         End If
     Loop
-    Set ParseJsonObject = dict
+    Set ParseJsonObject = obj
 End Function
 
 Private Function ParseJsonArray(ByRef s As String, ByRef idx As Long) As Collection
@@ -870,27 +885,55 @@ Private Function GetOrCreateSheet(ByVal sheetName As String) As Worksheet
     Set GetOrCreateSheet = ws
 End Function
 
+Private Function IsJsonObj(ByVal o As Object) As Boolean
+    Dim col As Collection
+    If o Is Nothing Then Exit Function
+    If TypeName(o) <> "Collection" Then Exit Function
+    Set col = o
+    If col.Count >= 1 Then
+        If Not IsObject(col(1)) And Not IsArray(col(1)) Then
+            IsJsonObj = (CStr(col(1)) = "__OBJ__")
+        End If
+    End If
+End Function
+
+Private Function ObjLookup(ByVal d As Object, ByVal key As String, ByRef outVal As Variant) As Boolean
+    Dim col As Collection
+    Dim i As Long
+    Dim pair As Variant
+    If Not IsJsonObj(d) Then Exit Function
+    Set col = d
+    For i = 2 To col.Count
+        pair = col(i)
+        If CStr(pair(0)) = key Then
+            AssignVariant outVal, pair(1)
+            ObjLookup = True
+            Exit Function
+        End If
+    Next i
+End Function
+
 Private Function DictVal(ByVal d As Object, ByVal key As String) As Variant
-    If d Is Nothing Then Exit Function
-    If d.Exists(key) Then
-        If Not IsObject(d(key)) Then DictVal = d(key)
+    Dim v As Variant
+    If ObjLookup(d, key, v) Then
+        If Not IsObject(v) Then DictVal = v
     End If
 End Function
 
 Private Function DictObj(ByVal d As Object, ByVal key As String) As Object
-    If d Is Nothing Then Exit Function
-    If d.Exists(key) Then
-        If IsObject(d(key)) Then
-            If TypeName(d(key)) = "Dictionary" Then Set DictObj = d(key)
+    Dim v As Variant
+    If ObjLookup(d, key, v) Then
+        If IsObject(v) Then
+            If IsJsonObj(v) Then Set DictObj = v
         End If
     End If
 End Function
 
 Private Function DictCol(ByVal d As Object, ByVal key As String) As Collection
-    If d Is Nothing Then Exit Function
-    If d.Exists(key) Then
-        If IsObject(d(key)) Then
-            If TypeName(d(key)) = "Collection" Then Set DictCol = d(key)
+    Dim v As Variant
+    If ObjLookup(d, key, v) Then
+        If IsObject(v) Then
+            If TypeName(v) = "Collection" And Not IsJsonObj(v) Then Set DictCol = v
         End If
     End If
 End Function
