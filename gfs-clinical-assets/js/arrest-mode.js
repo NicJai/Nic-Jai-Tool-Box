@@ -761,6 +761,29 @@ window.ArrestModeConfig = {
     if (refs.liveSection) refs.liveSection.hidden = isRetro;
     if (refs.retroSection) refs.retroSection.hidden = !isRetro;
 
+    var hasCpr = Boolean(I.firstCpr);
+    var hasPads = Boolean(I.hasPads);
+    var bothInitDone = hasCpr && hasPads;
+    if (refs.initStrip) {
+      refs.initStrip.hidden = !bothInitDone;
+      if (bothInitDone) {
+        setText(refs.initCprPill, '\u2713 CPR ' + hhmm(I.firstCpr.ts));
+        setText(refs.initPadsPill, '\u2713 Pads ' + hhmm(I.padsTs));
+      }
+    }
+    if (refs.startCard) refs.startCard.hidden = bothInitDone;
+    if (refs.padsCard) refs.padsCard.hidden = bothInitDone;
+    if (refs.startBtn) {
+      refs.startBtn.classList.toggle('am-init-done', hasCpr && !bothInitDone);
+      refs.startBtn.disabled = hasCpr;
+      setText(refs.startBtn, hasCpr ? '\u2713 CPR ' + hhmm(I.firstCpr.ts) : 'Start CPR');
+    }
+    if (refs.padsBtn) {
+      refs.padsBtn.classList.toggle('am-init-done', hasPads && !bothInitDone);
+      refs.padsBtn.disabled = hasPads;
+      setText(refs.padsBtn, hasPads ? '\u2713 Pads ' + hhmm(I.padsTs) : 'AED / Pads');
+    }
+
     Array.prototype.forEach.call(root.querySelectorAll('[data-am-mode]'), function (b) {
       var on = b.getAttribute('data-am-mode') === S.mode;
       b.classList.toggle('am-on', on);
@@ -1110,10 +1133,14 @@ window.ArrestModeConfig = {
     '    <div class="am-stat"><span>Ratio</span><b data-ref="ratioTxt">30:2</b></div>',
     '    <div class="am-stat"><span>CPR time</span><b data-ref="cprTime">00:00</b></div>',
     '  </div>',
+    '  <div class="am-init-strip" data-ref="initStrip" hidden>',
+    '    <span class="am-init-pill am-init-cpr" data-ref="initCprPill"></span>',
+    '    <span class="am-init-pill am-init-pads" data-ref="initPadsPill"></span>',
+    '  </div>',
 
     '  <div class="am-cockpit-grid">',
-    '    <div class="am-card" data-group="start"><button type="button" class="am-btn am-c-start" data-act="start">Start CPR</button></div>',
-    '    <div class="am-card" data-group="pads"><button type="button" class="am-btn am-c-pads" data-act="pads">AED / Pads</button></div>',
+    '    <div class="am-card" data-group="start" data-ref="startCard"><button type="button" class="am-btn am-c-start" data-act="start" data-ref="startBtn">Start CPR</button></div>',
+    '    <div class="am-card" data-group="pads" data-ref="padsCard"><button type="button" class="am-btn am-c-pads" data-act="pads" data-ref="padsBtn">AED / Pads</button></div>',
     '    <div class="am-card am-wide" data-group="analysis">',
     '      <div class="am-two"><button type="button" class="am-btn am-c-shockadv" data-act="analysis" data-val="shock">Shock Advised</button>',
     '      <button type="button" class="am-btn am-c-noshock" data-act="analysis" data-val="noshock">No Shock Advised</button></div>',

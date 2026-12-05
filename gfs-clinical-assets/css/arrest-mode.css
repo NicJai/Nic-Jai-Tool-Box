@@ -258,3 +258,40 @@
   min-height: 36px;
   font-size: 0.86rem;
 }
+.arrest-mode-root .am-card[hidden],
+.arrest-mode-root .am-init-strip[hidden] {
+  display: none !important;
+}
+.arrest-mode-root .am-init-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+.arrest-mode-root .am-init-pill {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--am-line);
+}
+.arrest-mode-root .am-init-cpr {
+  background: rgba(21, 128, 61, 0.12);
+  border-color: rgba(21, 128, 61, 0.35);
+  color: #166534;
+}
+.arrest-mode-root .am-init-pads {
+  background: rgba(29, 78, 216, 0.10);
+  border-color: rgba(29, 78, 216, 0.32);
+  color: #1e40af;
+}
+.arrest-mode-root .am-cockpit-grid .am-btn.am-init-done {
+  opacity: 0.62;
+  filter: saturate(0.55);
+  cursor: default;
+}
