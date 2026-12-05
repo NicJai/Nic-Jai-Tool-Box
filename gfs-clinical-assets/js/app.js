@@ -575,11 +575,11 @@
             const dSp = el('tabDotSpecial');
 
             if (d1) {
-                const has1 = Boolean(state.calloutTime || state.calloutLocation || state.patientSex || state.patientAge || state.allergyStatus || state.chiefComplaint || state.caseSummary);
+                const has1 = Boolean(state.calloutTime || state.calloutLocation || state.patientContactTime || state.patientOnboardTime || state.patientSex || state.patientAge || state.allergyStatus || state.chiefComplaint || state.caseSummary);
                 d1.className = 'side-tab-dot' + (has1 ? ' filled' : '');
             }
             if (d3) {
-                const hasVitals = state.rowsData.length > 0 || Boolean(state.patientContactTime || state.patientOnboardTime);
+                const hasVitals = state.rowsData.length > 0;
                 d3.className = 'side-tab-dot' + (hasVitals ? ' filled' : '');
             }
             if (d4) {
