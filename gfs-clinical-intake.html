@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GFS Base Clinical Intake (QR → Excel)</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #cbd5e1;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #0284c7;
+            --accent-dark: #0369a1;
+            --green: #059669;
+            --indigo: #4f46e5;
+            --rose: #dc2626;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px 16px 48px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            line-height: 1.45;
+        }
+        .shell {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+        .topbar h1 {
+            margin: 0;
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .topbar p {
+            margin: 2px 0 0;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .status-pill.ready {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .status-pill.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .card-hdr {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .card-title {
+            margin: 0;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (max-width: 760px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+        label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 0.92rem;
+            font-family: var(--sans);
+            color: var(--text);
+            background: #f8fafc;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+        textarea.mono {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            resize: vertical;
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .btn:hover { filter: brightness(0.96); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-primary { background: var(--accent); color: #ffffff; }
+        .btn-green { background: var(--green); color: #ffffff; }
+        .btn-indigo { background: var(--indigo); color: #ffffff; }
+        .btn-rose { background: var(--rose); color: #ffffff; }
+        .btn-outline { background: #ffffff; border-color: var(--border); color: var(--text); }
+        .cam-box {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .cam-box.hidden, .hidden { display: none !important; }
+        #camVideo {
+            width: 100%;
+            max-width: 380px;
+            border-radius: 8px;
+            background: #0f172a;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+            font-size: 0.84rem;
+        }
+        @media (max-width: 720px) {
+            .summary-grid { grid-template-columns: 1fr; }
+        }
+        .kv {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 7px 10px;
+        }
+        .kv.full { grid-column: 1 / -1; }
+        .kv-k {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .kv-v {
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+        .kv-v.mono { font-family: var(--mono); font-size: 0.8rem; }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }
+        th, td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #475569;
+            white-space: nowrap;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        .del-btn {
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .hint {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin: 6px 0 0;
+        }
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+            z-index: 90;
+        }
+        .toast.err { background: #b91c1c; }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <div>
+                <h1>🚁 GFS Base Clinical Intake</h1>
+                <p>Air-gapped QR Transfer → Verify Clinical Record → Add Crew Initials &amp; Case No. → Export Excel CSV</p>
+            </div>
+            <span id="decodeStatusPill" class="status-pill">Waiting for QR scan…</span>
+        </header>
+
+        <!-- SECTION 1: SCAN QR CODE -->
+        <section class="card">
+            <div class="card-hdr">
+                <h2 class="card-title">1. Scan Clinical Transfer QR Code</h2>
+                <button type="button" id="btnToggleCam" class="btn btn-outline">📷 Scan with Webcam</button>
+            </div>
+            <label for="qrInputBox">2D Barcode Scanner Input / Paste <code>GFS1:...</code> Payload</label>
+            <textarea id="qrInputBox" rows="2" class="mono" placeholder="Click here and scan QR with 2D USB barcode scanner (auto-decodes on Enter or paste)..." autofocus></textarea>
+            <div class="btn-row">
+                <button type="button" id="btnDecodeQr" class="btn btn-primary">🔍 Decode Payload</button>
+                <button type="button" id="btnClearScan" class="btn btn-outline">Clear Input</button>
+            </div>
+            <p class="hint">Tip: Keep the cursor in the box above; a 2D USB barcode scanner in HID keyboard mode will paste the <code>GFS1:...</code> string and press Enter automatically.</p>
+
+            <div id="camContainer" class="cam-box hidden">
+                <video id="camVideo" playsinline muted></video>
+                <canvas id="camCanvas" class="hidden"></canvas>
+                <div class="btn-row" style="margin-top:0;">
+                    <span id="camStatusText" style="font-size:0.78rem;font-weight:700;color:#475569;">Point camera at iPad QR code…</span>
+                    <button type="button" id="btnStopCam" class="btn btn-outline" style="padding:5px 10px;font-size:0.76rem;">Stop Camera</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: DECODED RECORD VERIFICATION -->
+        <section class="card">
+            <div class="card-hdr">
+                <h2 class="card-title">2. Decoded Clinical Record (Read-Only Verification)</h2>
+                <span id="recordBadge" style="font-size:0.76rem;font-weight:700;color:#64748b;">No record loaded</span>
+            </div>
+            <div id="decodedSummaryBox" class="summary-grid">
+                <div class="kv full" style="text-align:center;color:#64748b;font-style:italic;">
+                    Scan or paste a <code>GFS1:...</code> QR code above to preview clinical fields.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BASE METADATA ENTRY -->
+        <section class="card">
+            <div class="card-hdr">
+                <h2 class="card-title">3. Base Verification &amp; Export</h2>
+            </div>
+            <div class="grid-3">
+                <div>
+                    <label for="crewInitials">Crew Name Initials *</label>
+                    <input type="text" id="crewInitials" maxlength="16" placeholder="e.g. CKM" style="text-transform:uppercase;">
+                </div>
+                <div>
+                    <label for="caseNumber">Case Number *</label>
+                    <input type="text" id="caseNumber" maxlength="40" placeholder="e.g. GFS-2026-0123">
+                </div>
+                <div>
+                    <label for="baseRemarks">Base Remarks (Optional)</label>
+                    <input type="text" id="baseRemarks" maxlength="120" placeholder="Optional audit / follow-up note">
+                </div>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+                <button type="button" id="btnSaveCase" class="btn btn-primary" disabled>➕ Save to Intake Table</button>
+                <button type="button" id="btnDownloadSingleCsv" class="btn btn-green" disabled>⬇️ Download Single Case (.csv)</button>
+                <button type="button" id="btnCopyTsv" class="btn btn-indigo" disabled>📋 Copy Excel Row (TSV)</button>
+            </div>
+            <p class="hint">Power Query workflow: Drop single-case <code>.csv</code> files into one shared folder and click <strong>Refresh All</strong> in Excel, or export the full batch table below.</p>
+        </section>
+
+        <!-- SECTION 4: SESSION INTAKE LOG -->
+        <section class="card">
+            <div class="card-hdr">
+                <h2 class="card-title">4. Base Intake Log (<span id="logCount">0</span>)</h2>
+                <div class="btn-row" style="margin-top:0;">
+                    <button type="button" id="btnExportAllCsv" class="btn btn-green" disabled>⬇️ Export All to Excel CSV</button>
+                    <button type="button" id="btnClearLog" class="btn btn-rose" disabled>🗑️ Clear Log</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ingested</th>
+                            <th>Case No.</th>
+                            <th>Initials</th>
+                            <th>Date</th>
+                            <th>Mission</th>
+                            <th>Location</th>
+                            <th>Demo</th>
+                            <th>Chief Complaint</th>
+                            <th>Vitals / BLS</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="intakeLogBody">
+                        <tr><td colspan="10" style="text-align:center;color:#64748b;font-style:italic;padding:16px;">No cases saved in this browser yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="./gfs-clinical-assets/vendor/jsQR.min.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const LOG_KEY = 'gfs_base_intake_log_v1';
+            const CSV_HEADERS = [
+                'IngestedAt', 'CaseNumber', 'CrewInitials', 'MissionDate', 'MissionType',
+                'CategoryOrNature', 'CalloutLocation', 'CalloutTime', 'ContactTime',
+                'OnboardTime', 'HandoverTime', 'Sex', 'Age', 'Allergy', 'ChiefComplaint',
+                'ClinicalSummary', 'VitalsCount', 'FirstVitals', 'LastVitals',
+                'Assessments', 'Injuries', 'TraumaEquipment', 'Medications',
+                'BlsSummary', 'HandoverTo', 'BaseRemarks'
+            ];
+
+            let currentDecoded = null;
+            let intakeLog = loadLog();
+            let camStream = null;
+            let camRafId = null;
+            let toastTimer = null;
+
+            const el = (id) => document.getElementById(id);
+
+            function showToast(msg, isErr) {
+                const t = el('toast');
+                t.textContent = msg;
+                t.className = 'toast' + (isErr ? ' err' : '');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { t.classList.add('hidden'); }, 2800);
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function loadLog() {
+                try {
+                    const raw = localStorage.getItem(LOG_KEY);
+                    const arr = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveLog() {
+                try {
+                    localStorage.setItem(LOG_KEY, JSON.stringify(intakeLog));
+                } catch (e) {
+                    showToast('Warning: Unable to persist log in browser storage', true);
+                }
+            }
+
+            function base64UrlToUtf8(b64u) {
+                let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return new TextDecoder().decode(bytes);
+            }
+
+            function decodeGfsPayload(raw) {
+                const trimmed = String(raw || '').trim();
+                if (!trimmed) throw new Error('Empty QR payload');
+                if (!trimmed.startsWith('GFS1:')) {
+                    throw new Error('Payload must start with GFS1:');
+                }
+                const jsonStr = base64UrlToUtf8(trimmed.slice(5).trim());
+                const obj = JSON.parse(jsonStr);
+                if (!obj || typeof obj !== 'object' || obj.v !== 1) {
+                    throw new Error('Unsupported GFS payload version');
+                }
+                return obj;
+            }
+
+            function formatVitalBrief(v) {
+                if (!v || typeof v !== 'object') return '';
+                const parts = [];
+                if (v.t) parts.push('[' + v.t + ']');
+                if (v.avpu) parts.push('AVPU ' + v.avpu);
+                if (v.gcs) parts.push('GCS ' + v.gcs);
+                if (v.air) parts.push('Airway ' + v.air);
+                if (v.bp) parts.push('BP ' + v.bp);
+                if (v.hr) parts.push('HR ' + v.hr);
+                if (v.spo2) parts.push('SpO2 ' + v.spo2 + (v.o2 ? ' (' + v.o2 + ')' : ''));
+                if (v.rr) parts.push('RR ' + v.rr);
+                return parts.join(' | ');
+            }
+
+            function formatBlsBrief(bls) {
+                if (!bls || typeof bls !== 'object') return '';
+                const parts = [];
+                if (bls.cpr) parts.push('CPR ' + bls.cpr);
+                if (bls.pads) parts.push('Pads ' + bls.pads);
+                if (bls.sh !== undefined) parts.push('Shocks ' + bls.sh);
+                if (bls.adr !== undefined) parts.push('Adr ' + bls.adr);
+                if (bls.rosc) parts.push('ROSC ' + bls.rosc);
+                if (bls.dur) parts.push('Dur ' + bls.dur);
+                return parts.join(', ');
+            }
+
+            function renderDecodedSummary(d) {
+                const box = el('decodedSummaryBox');
+                const pill = el('decodeStatusPill');
+                const badge = el('recordBadge');
+
+                if (!d) {
+                    pill.textContent = 'Waiting for QR scan…';
+                    pill.className = 'status-pill';
+                    badge.textContent = 'No record loaded';
+                    box.innerHTML = '<div class="kv full" style="text-align:center;color:#64748b;font-style:italic;">Scan or paste a <code>GFS1:...</code> QR code above to preview clinical fields.</div>';
+                    updateActionButtons();
+                    return;
+                }
+
+                const missionLabel = [d.mt, d.cat].filter(Boolean).join(' ') || '—';
+                const demoLabel = [d.sx || '—', d.ag !== undefined ? (d.ag + ' yrs') : '—'].join(' / ');
+                const timesLabel = [
+                    d.t0 ? 'Callout ' + d.t0 : '',
+                    d.t1 ? 'Contact ' + d.t1 : '',
+                    d.t2 ? 'On-board ' + d.t2 : '',
+                    d.t3 ? 'Handover ' + d.t3 : ''
+                ].filter(Boolean).join(' · ') || '—';
+
+                const v1Str = formatVitalBrief(d.v1);
+                const vnStr = formatVitalBrief(d.vn);
+                const blsStr = formatBlsBrief(d.bls);
+
+                const cells = [
+                    ['Mission / Date', missionLabel + (d.dt ? ' (' + d.dt + ')' : '')],
+                    ['Call-out Location', d.loc || '—'],
+                    ['Patient (Sex / Age)', demoLabel],
+                    ['Allergies', d.al || '—'],
+                    ['Timestamps', timesLabel, true],
+                    ['Chief Complaint / MOI', d.cc || '—', true],
+                    ['Clinical Summary', d.sm || '—', true],
+                    ['First Vitals' + (d.vc ? ' (of ' + d.vc + ')' : ''), v1Str || '—', true],
+                    ['Last Vitals', vnStr || (d.vc === 1 ? '(Same as First Vitals)' : '—'), true],
+                    ['Assessments', Array.isArray(d.as) && d.as.length ? d.as.join(' ; ') : '—', true],
+                    ['Injuries', Array.isArray(d.in) && d.in.length ? d.in.join(' ; ') : '—', true],
+                    ['Trauma Equipment', Array.isArray(d.tr) && d.tr.length ? d.tr.join(' ; ') : '—'],
+                    ['Medications', Array.isArray(d.dr) && d.dr.length ? d.dr.join(' ; ') : '—'],
+                    ['BLS Arrest Summary', blsStr || '—'],
+                    ['Handover To', d.ho || '—']
+                ];
+
+                box.innerHTML = cells.map(([k, v, full]) =>
+                    '<div class="kv' + (full ? ' full' : '') + '">' +
+                        '<span class="kv-k">' + escapeHtml(k) + '</span>' +
+                        '<div class="kv-v">' + escapeHtml(v) + '</div>' +
+                    '</div>'
+                ).join('');
+
+                pill.textContent = '✓ QR Decoded (' + missionLabel + ')';
+                pill.className = 'status-pill ready';
+                badge.textContent = (d.dt || '') + ' · ' + missionLabel + (d.loc ? ' @ ' + d.loc : '');
+                updateActionButtons();
+            }
+
+            function updateActionButtons() {
+                const initials = el('crewInitials').value.trim();
+                const caseNo = el('caseNumber').value.trim();
+                const canCommit = Boolean(currentDecoded && initials && caseNo);
+                el('btnSaveCase').disabled = !canCommit;
+                el('btnDownloadSingleCsv').disabled = !canCommit;
+                el('btnCopyTsv').disabled = !canCommit;
+
+                const hasLog = intakeLog.length > 0;
+                el('btnExportAllCsv').disabled = !hasLog;
+                el('btnClearLog').disabled = !hasLog;
+                el('logCount').textContent = String(intakeLog.length);
+            }
+
+            function buildFlatRow() {
+                const initials = el('crewInitials').value.trim().toUpperCase();
+                const caseNo = el('caseNumber').value.trim();
+                const remarks = el('baseRemarks').value.trim();
+                if (!currentDecoded) throw new Error('No decoded QR record loaded');
+                if (!initials) throw new Error('Please enter Crew Name Initials');
+                if (!caseNo) throw new Error('Please enter Case Number');
+
+                const d = currentDecoded;
+                const nowIso = new Date().toISOString();
+                return {
+                    IngestedAt: nowIso,
+                    CaseNumber: caseNo,
+                    CrewInitials: initials,
+                    MissionDate: d.dt || '',
+                    MissionType: d.mt || '',
+                    CategoryOrNature: d.cat || '',
+                    CalloutLocation: d.loc || '',
+                    CalloutTime: d.t0 || '',
+                    ContactTime: d.t1 || '',
+                    OnboardTime: d.t2 || '',
+                    HandoverTime: d.t3 || '',
+                    Sex: d.sx || '',
+                    Age: d.ag !== undefined && d.ag !== null ? String(d.ag) : '',
+                    Allergy: d.al || '',
+                    ChiefComplaint: d.cc || '',
+                    ClinicalSummary: d.sm || '',
+                    VitalsCount: d.vc ? String(d.vc) : '0',
+                    FirstVitals: formatVitalBrief(d.v1),
+                    LastVitals: formatVitalBrief(d.vn),
+                    Assessments: Array.isArray(d.as) ? d.as.join(' | ') : '',
+                    Injuries: Array.isArray(d.in) ? d.in.join(' | ') : '',
+                    TraumaEquipment: Array.isArray(d.tr) ? d.tr.join(' | ') : '',
+                    Medications: Array.isArray(d.dr) ? d.dr.join(' | ') : '',
+                    BlsSummary: formatBlsBrief(d.bls),
+                    HandoverTo: d.ho || '',
+                    BaseRemarks: remarks
+                };
+            }
+
+            function csvCell(val) {
+                const s = String(val == null ? '' : val);
+                if (/[",\r\n]/.test(s)) {
+                    return '"' + s.replace(/"/g, '""') + '"';
+                }
+                return s;
+            }
+
+            function rowsToCsv(rows) {
+                const lines = [CSV_HEADERS.map(csvCell).join(',')];
+                rows.forEach((r) => {
+                    lines.push(CSV_HEADERS.map((h) => csvCell(r[h])).join(','));
+                });
+                return '\uFEFF' + lines.join('\r\n');
+            }
+
+            function triggerCsvDownload(csvContent, filename) {
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }
+
+            function safeFilenamePart(str) {
+                return String(str || '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'CASE';
+            }
+
+            function renderLogTable() {
+                const tbody = el('intakeLogBody');
+                if (intakeLog.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;font-style:italic;padding:16px;">No cases saved in this browser yet.</td></tr>';
+                    updateActionButtons();
+                    return;
+                }
+                tbody.innerHTML = intakeLog.map((r, idx) => {
+                    const demo = [r.Sex || '?', r.Age || '?'].join('/');
+                    const vb = ['V:' + (r.VitalsCount || '0'), r.BlsSummary ? 'BLS' : ''].filter(Boolean).join(' · ');
+                    return '<tr>' +
+                        '<td style="font-family:var(--mono);font-size:0.74rem;white-space:nowrap;">' + escapeHtml((r.IngestedAt || '').slice(11, 16)) + '</td>' +
+                        '<td style="font-family:var(--mono);font-weight:800;">' + escapeHtml(r.CaseNumber) + '</td>' +
+                        '<td style="font-weight:700;">' + escapeHtml(r.CrewInitials) + '</td>' +
+                        '<td style="font-family:var(--mono);white-space:nowrap;">' + escapeHtml(r.MissionDate) + '</td>' +
+                        '<td>' + escapeHtml([r.MissionType, r.CategoryOrNature].filter(Boolean).join(' ')) + '</td>' +
+                        '<td>' + escapeHtml(r.CalloutLocation || '—') + '</td>' +
+                        '<td>' + escapeHtml(demo) + '</td>' +
+                        '<td>' + escapeHtml(r.ChiefComplaint || '—') + '</td>' +
+                        '<td style="white-space:nowrap;">' + escapeHtml(vb) + '</td>' +
+                        '<td><button type="button" class="del-btn" data-del-idx="' + idx + '">Del</button></td>' +
+                    '</tr>';
+                }).join('');
+                updateActionButtons();
+            }
+
+            function handleDecodeInput() {
+                const raw = el('qrInputBox').value;
+                try {
+                    currentDecoded = decodeGfsPayload(raw);
+                    renderDecodedSummary(currentDecoded);
+                    showToast('QR decoded — enter Initials & Case No.');
+                    if (!el('crewInitials').value.trim()) {
+                        el('crewInitials').focus();
+                    } else if (!el('caseNumber').value.trim()) {
+                        el('caseNumber').focus();
+                    }
+                } catch (err) {
+                    currentDecoded = null;
+                    renderDecodedSummary(null);
+                    const pill = el('decodeStatusPill');
+                    pill.textContent = 'Invalid QR payload';
+                    pill.className = 'status-pill error';
+                    showToast(err.message || 'Invalid QR payload', true);
+                }
+            }
+
+            function stopCamera() {
+                if (camRafId) {
+                    cancelAnimationFrame(camRafId);
+                    camRafId = null;
+                }
+                if (camStream) {
+                    camStream.getTracks().forEach((t) => t.stop());
+                    camStream = null;
+                }
+                const video = el('camVideo');
+                if (video) video.srcObject = null;
+                el('camContainer').classList.add('hidden');
+            }
+
+            async function startCamera() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showToast('Camera API unavailable in this browser', true);
+                    return;
+                }
+                try {
+                    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                    const video = el('camVideo');
+                    video.srcObject = camStream;
+                    await video.play();
+                    el('camContainer').classList.remove('hidden');
+
+                    const nativeDetector = ('BarcodeDetector' in window)
+                        ? new window.BarcodeDetector({ formats: ['qr_code'] })
+                        : null;
+                    const canvas = el('camCanvas');
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+                    const scanFrame = async () => {
+                        if (!camStream) return;
+                        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                            let foundText = '';
+                            if (nativeDetector) {
+                                try {
+                                    const codes = await nativeDetector.detect(video);
+                                    if (codes && codes.length && codes[0].rawValue) {
+                                        foundText = codes[0].rawValue;
+                                    }
+                                } catch (e) {}
+                            }
+                            if (!foundText && typeof window.jsQR === 'function') {
+                                canvas.width = video.videoWidth;
+                                canvas.height = video.videoHeight;
+                                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                                const qr = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+                                if (qr && qr.data) foundText = qr.data;
+                            }
+                            if (foundText && foundText.trim().startsWith('GFS1:')) {
+                                el('qrInputBox').value = foundText.trim();
+                                stopCamera();
+                                handleDecodeInput();
+                                return;
+                            }
+                        }
+                        camRafId = requestAnimationFrame(scanFrame);
+                    };
+                    camRafId = requestAnimationFrame(scanFrame);
+                } catch (err) {
+                    stopCamera();
+                    showToast('Unable to access webcam: ' + (err.message || 'Permission denied'), true);
+                }
+            }
+
+            el('btnDecodeQr').addEventListener('click', handleDecodeInput);
+            el('btnClearScan').addEventListener('click', () => {
+                el('qrInputBox').value = '';
+                currentDecoded = null;
+                renderDecodedSummary(null);
+                el('qrInputBox').focus();
+            });
+            el('qrInputBox').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleDecodeInput();
+                }
+            });
+            el('qrInputBox').addEventListener('paste', () => {
+                setTimeout(() => {
+                    if (el('qrInputBox').value.trim().startsWith('GFS1:')) {
+                        handleDecodeInput();
+                    }
+                }, 40);
+            });
+
+            el('btnToggleCam').addEventListener('click', () => {
+                if (camStream) stopCamera();
+                else startCamera();
+            });
+            el('btnStopCam').addEventListener('click', stopCamera);
+
+            ['crewInitials', 'caseNumber', 'baseRemarks'].forEach((id) => {
+                el(id).addEventListener('input', updateActionButtons);
+            });
+
+            el('btnSaveCase').addEventListener('click', () => {
+                try {
+                    const row = buildFlatRow();
+                    intakeLog.unshift(row);
+                    saveLog();
+                    renderLogTable();
+                    el('qrInputBox').value = '';
+                    el('caseNumber').value = '';
+                    el('baseRemarks').value = '';
+                    currentDecoded = null;
+                    renderDecodedSummary(null);
+                    el('qrInputBox').focus();
+                    showToast('Saved ' + row.CaseNumber + ' to Intake Log');
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+
+            el('btnDownloadSingleCsv').addEventListener('click', () => {
+                try {
+                    const row = buildFlatRow();
+                    const fname = 'GFS_' + safeFilenamePart(row.CaseNumber) + '_' + (row.MissionDate || 'date') + '.csv';
+                    triggerCsvDownload(rowsToCsv([row]), fname);
+                    showToast('Downloaded ' + fname);
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+
+            el('btnCopyTsv').addEventListener('click', () => {
+                try {
+                    const row = buildFlatRow();
+                    const tsv = CSV_HEADERS.map((h) => String(row[h] == null ? '' : row[h]).replace(/[\t\r\n]+/g, ' ')).join('\t');
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(tsv).then(
+                            () => showToast('Excel TSV row copied — paste directly into Excel'),
+                            () => showToast('Unable to copy TSV', true)
+                        );
+                    } else {
+                        showToast('Clipboard unavailable', true);
+                    }
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+
+            el('btnExportAllCsv').addEventListener('click', () => {
+                if (intakeLog.length === 0) return;
+                const d = new Date();
+                const pad = (n) => (n < 10 ? '0' : '') + n;
+                const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes());
+                const fname = 'GFS_Clinical_Intake_Batch_' + stamp + '.csv';
+                triggerCsvDownload(rowsToCsv(intakeLog), fname);
+                showToast('Exported ' + intakeLog.length + ' cases to ' + fname);
+            });
+
+            el('btnClearLog').addEventListener('click', () => {
+                if (intakeLog.length === 0) return;
+                if (!window.confirm('Clear all ' + intakeLog.length + ' saved cases from this browser log?')) return;
+                intakeLog = [];
+                saveLog();
+                renderLogTable();
+                showToast('Intake log cleared');
+            });
+
+            el('intakeLogBody').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-del-idx]');
+                if (!btn) return;
+                const idx = Number(btn.getAttribute('data-del-idx'));
+                if (!isNaN(idx) && idx >= 0 && idx < intakeLog.length) {
+                    intakeLog.splice(idx, 1);
+                    saveLog();
+                    renderLogTable();
+                    showToast('Removed entry from intake log');
+                }
+            });
+
+            renderLogTable();
+        })();
+    </script>
+</body>
+</html>

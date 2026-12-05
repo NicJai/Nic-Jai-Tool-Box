@@ -1,5 +1,5 @@
 /* GFS Clinical Record Offline-First Service Worker */
-const CACHE_NAME = 'gfs-clinical-record-v29';
+const CACHE_NAME = 'gfs-clinical-record-v30';
 const PRECACHE_URLS = [
   './gfs-clinical-record.html',
   './gfs-clinical-manifest.json',
@@ -9,7 +9,8 @@ const PRECACHE_URLS = [
   './gfs-clinical-assets/js/app.js',
   './gfs-clinical-assets/js/arrest-mode.js',
   './gfs-clinical-assets/vendor/html2canvas.min.js',
-  './gfs-clinical-assets/vendor/jspdf.umd.min.js'
+  './gfs-clinical-assets/vendor/jspdf.umd.min.js',
+  './gfs-clinical-assets/vendor/qrcode.min.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1652,7 +1652,7 @@
            ========================================================================== */
         .action-bar-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 8px;
             max-width: 960px;
             margin: 0 auto;
@@ -1678,6 +1678,9 @@
 
         .btn-pdf { background-color: var(--accent-indigo); }
         .btn-pdf:hover { background-color: var(--accent-indigo-hover); }
+
+        .btn-qr { background-color: #0284c7; }
+        .btn-qr:hover { background-color: #0369a1; }
 
         .btn-clear { background-color: var(--accent-rose); }
         .btn-clear:hover { background-color: var(--accent-rose-hover); }
@@ -3007,6 +3010,7 @@
 
         .btn-png { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
         .btn-pdf { background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%); }
+        .btn-qr { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%); }
         .btn-clear { background: linear-gradient(180deg, #e11d48 0%, #be123c 100%); }
 
         /* Right Column: Clinical Record Document Aesthetics */
@@ -4852,4 +4856,45 @@
             color: #64748b;
             font-weight: 700;
             white-space: nowrap;
+        }
+
+        /* Base Transfer QR Code Modal */
+        .qr-meta-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .qr-warn-note {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .qr-canvas-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+        #qrTransferCanvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            image-rendering: pixelated;
         }

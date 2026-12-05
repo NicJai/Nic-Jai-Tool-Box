@@ -290,6 +290,7 @@
         let lastPdfBlob = null;
         let lastCapturedHtml = '';
         let lastCapturedCanvas = null;
+        let lastQrPayload = '';
 
         const el = (id) => document.getElementById(id);
 
@@ -3017,6 +3018,190 @@
             if (el('jsonExportModal')) el('jsonExportModal').classList.remove('hidden');
         }
 
+        function utf8ToBase64Url(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function compactVitalsForQr(r) {
+            if (!r) return null;
+            const o = {};
+            if (r.time && r.time !== '-') o.t = r.time;
+            if (r.avpu && r.avpu !== '-') o.avpu = r.avpu;
+            if (r.gcsDisplay && r.gcsDisplay !== '-') o.gcs = r.gcsDisplay;
+            const air = r.airwayDisplay || (r.airwayPatent ? (r.airwayPatent === 'Yes' ? 'Patent' : (r.airwayAdjunct ? 'No (' + r.airwayAdjunct + ')' : 'No')) : '');
+            if (air && air !== '-') o.air = air;
+            if (r.bpDisplay && r.bpDisplay !== '-') o.bp = r.bpDisplay;
+            if (r.hr && r.hr !== '-') o.hr = r.hr;
+            if (r.spo2 && r.spo2 !== '-') o.spo2 = r.spo2;
+            const o2 = r.o2Equip ? formatO2Combined(r.o2Equip, r.o2Flow) : (r.o2 || '');
+            if (o2 && o2 !== 'RA' && o2 !== '-') o.o2 = o2;
+            if (r.rr && r.rr !== '-') o.rr = r.rr;
+            return o;
+        }
+
+        function formatAssessmentListForQr() {
+            const out = [];
+            state.assessmentItems.forEach((it) => {
+                const parts = [];
+                if (it.pupils) parts.push('Pupils ' + it.pupils);
+                const lop = formatLopqrstText(it.lopqrst);
+                if ((it.painScore !== null && it.painScore !== undefined && it.painScore !== '') || lop) {
+                    const sc = (it.painScore !== null && it.painScore !== undefined && it.painScore !== '') ? (it.painScore + '/10') : '';
+                    parts.push('Pain ' + [formatPainLocationText(it.lopqrst), sc, formatOpqrstOnlyText(it.lopqrst)].filter(Boolean).join(' '));
+                }
+                if (it.hstix) parts.push("H'stix " + it.hstix);
+                if (it.temp) parts.push('Temp ' + it.temp + 'C' + (it.tempRoute ? ' ' + it.tempRoute : ''));
+                if (parts.length) out.push((it.time ? it.time + ' ' : '') + parts.join('; '));
+            });
+            return out;
+        }
+
+        function buildCompactQrObject() {
+            syncMetadataInputsToState();
+            const now = new Date();
+            const pad = (n) => (n < 10 ? '0' : '') + n;
+            const dt = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+            const obj = { v: 1, dt: dt, mt: state.missionType };
+            const cat = state.missionType === 'CASEVAC' ? state.casevacCategory : state.sarNature;
+            if (cat) obj.cat = cat;
+            if (state.calloutLocation) obj.loc = state.calloutLocation;
+            if (state.calloutTime) obj.t0 = state.calloutTime;
+            if (state.patientContactTime) obj.t1 = state.patientContactTime;
+            if (state.patientOnboardTime) obj.t2 = state.patientOnboardTime;
+            if (state.patientHandoverTime) obj.t3 = state.patientHandoverTime;
+            if (state.patientSex) obj.sx = state.patientSex === 'Male' ? 'M' : (state.patientSex === 'Female' ? 'F' : state.patientSex);
+            if (state.patientAge !== '') obj.ag = Number(state.patientAge);
+            if (state.allergyStatus) obj.al = state.allergyStatus;
+            if (state.chiefComplaint) obj.cc = state.chiefComplaint;
+            if (state.caseSummary) obj.sm = state.caseSummary;
+            if (state.rowsData.length > 0) {
+                obj.vc = state.rowsData.length;
+                obj.v1 = compactVitalsForQr(state.rowsData[0]);
+                if (state.rowsData.length > 1) {
+                    obj.vn = compactVitalsForQr(state.rowsData[state.rowsData.length - 1]);
+                }
+            }
+            const asList = formatAssessmentListForQr();
+            if (asList.length) obj.as = asList;
+            if (state.injuryItems.length) {
+                obj.in = state.injuryItems.map((it) => {
+                    const desc = formatInjuryListWithSubtypes(it);
+                    const ext = formatInjuryDetailsText(it);
+                    return it.part + ': ' + desc + (ext ? ' (' + ext + ')' : '');
+                });
+            }
+            if (state.traumaItems.length) {
+                obj.tr = state.traumaItems.map((it) => (it.time ? it.time + ' ' : '') + it.equipment + (it.site && it.site !== 'N/A' ? ' @ ' + it.site : ''));
+            }
+            if (state.drugItems.length) {
+                obj.dr = state.drugItems.map((it) => [it.time, it.name, it.dose !== '—' ? it.dose : '', it.route !== '—' ? it.route : ''].filter(Boolean).join(' '));
+            }
+            const ho = formatHandoverPartyDisplay();
+            if (ho) obj.ho = ho;
+            const arrestRep = (window.ArrestMode && typeof window.ArrestMode.getReport === 'function')
+                ? window.ArrestMode.getReport()
+                : null;
+            if (arrestRep && Array.isArray(arrestRep.events) && arrestRep.events.length > 0 && arrestRep.summary) {
+                const s = arrestRep.summary;
+                const bls = {};
+                if (s.cprStart) bls.cpr = s.cprStart;
+                if (s.padsAttached) bls.pads = s.padsAttached;
+                if (s.totalShocks) bls.sh = s.totalShocks;
+                if (s.totalAdrenaline) bls.adr = s.totalAdrenaline;
+                if (Array.isArray(s.roscTimes) && s.roscTimes.length) bls.rosc = s.roscTimes.join(',');
+                if (s.totalCprDuration) bls.dur = s.totalCprDuration;
+                obj.bls = bls;
+            }
+            return obj;
+        }
+
+        function encodeQrTransferPayload() {
+            const obj = buildCompactQrObject();
+            const encode = (o) => 'GFS1:' + utf8ToBase64Url(JSON.stringify(o));
+            let code = encode(obj);
+            let truncated = false;
+            const MAX_QR_CHARS = 1800;
+
+            const trimStr = (val, maxLen) => (typeof val === 'string' && val.length > maxLen) ? (val.slice(0, maxLen - 1) + '…') : val;
+            if (code.length > MAX_QR_CHARS) {
+                truncated = true;
+                if (obj.sm) obj.sm = trimStr(obj.sm, 160);
+                if (obj.cc) obj.cc = trimStr(obj.cc, 100);
+                code = encode(obj);
+            }
+            if (code.length > MAX_QR_CHARS) {
+                ['as', 'in', 'tr', 'dr'].forEach((k) => {
+                    if (Array.isArray(obj[k]) && obj[k].length > 5) {
+                        const extra = obj[k].length - 5;
+                        obj[k] = obj[k].slice(0, 5).map((s) => trimStr(s, 72));
+                        obj[k].push('+' + extra + ' more');
+                    }
+                });
+                if (obj.sm) obj.sm = trimStr(obj.sm, 80);
+                code = encode(obj);
+            }
+            if (code.length > MAX_QR_CHARS) {
+                ['as', 'in', 'tr', 'dr'].forEach((k) => {
+                    if (Array.isArray(obj[k]) && obj[k].length > 3) {
+                        const extra = obj[k].length - 3;
+                        obj[k] = obj[k].slice(0, 3).map((s) => trimStr(s, 48));
+                        obj[k].push('+' + extra + ' more');
+                    }
+                });
+                code = encode(obj);
+            }
+
+            const catLabel = obj.cat ? (' ' + obj.cat) : '';
+            const demo = [obj.sx || '?', obj.ag !== undefined ? obj.ag : '?'].join('/');
+            const summary = obj.mt + catLabel + (obj.loc ? ' · ' + obj.loc : '') + ' · ' + demo + ' · ' + code.length + ' chars';
+            return { code, rawBytes: code.length, truncated, summary };
+        }
+
+        function openQrTransferModal() {
+            if (typeof window.qrcode !== 'function') {
+                showToast('QR library unavailable', true);
+                return;
+            }
+            const res = encodeQrTransferPayload();
+            lastQrPayload = res.code;
+
+            const ecLevel = res.code.length <= 900 ? 'M' : 'L';
+            const qr = window.qrcode(0, ecLevel);
+            qr.addData(res.code);
+            qr.make();
+
+            const canvas = el('qrTransferCanvas');
+            if (canvas) {
+                const count = qr.getModuleCount();
+                const margin = 4;
+                const total = count + margin * 2;
+                const cell = Math.max(2, Math.floor(320 / total));
+                const px = total * cell;
+                canvas.width = px;
+                canvas.height = px;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, px, px);
+                ctx.fillStyle = '#0f172a';
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (qr.isDark(r, c)) {
+                            ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+                        }
+                    }
+                }
+            }
+
+            if (el('qrSummaryMeta')) el('qrSummaryMeta').textContent = res.summary;
+            if (el('qrTruncateNote')) el('qrTruncateNote').classList.toggle('hidden', !res.truncated);
+            if (el('qrTransferModal')) el('qrTransferModal').classList.remove('hidden');
+        }
+
         function downloadStructuredJson() {
             const payload = buildStructuredExportPayload();
             const jsonStr = JSON.stringify(payload, null, 2);
@@ -3535,6 +3720,26 @@
                     break;
                 case 'share-pdf':
                     shareOrDownloadBlob(lastPdfBlob, lastPdfBlobUrl, 'GFS_Clinical_Record_' + state.missionType + '.pdf', 'application/pdf');
+                    break;
+                case 'open-qr-modal':
+                    openQrTransferModal();
+                    break;
+                case 'close-qr-modal':
+                    if (el('qrTransferModal')) el('qrTransferModal').classList.add('hidden');
+                    break;
+                case 'qr-backdrop':
+                    if (e.target === btn && el('qrTransferModal')) el('qrTransferModal').classList.add('hidden');
+                    break;
+                case 'copy-qr-payload':
+                    if (!lastQrPayload) lastQrPayload = encodeQrTransferPayload().code;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(lastQrPayload).then(
+                            () => showToast('Transfer QR code text copied'),
+                            () => showToast('Unable to copy QR text', true)
+                        );
+                    } else {
+                        showToast('Clipboard unavailable', true);
+                    }
                     break;
                 case 'set-ae-hospital':
                     state.handoverHospital = (state.handoverHospital === val) ? '' : val;
